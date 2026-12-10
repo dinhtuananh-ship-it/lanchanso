@@ -171,6 +171,8 @@ model SosChat {
   id String @id @default(cuid())
   category String
   guestTokenHash String @unique
+  guestName String?
+  isPublic Boolean @default(false)
   learnerId String?
   learner Learner? @relation(fields: [learnerId], references: [id], onDelete: SetNull)
   adminReadAt DateTime?
@@ -178,6 +180,7 @@ model SosChat {
   updatedAt DateTime @updatedAt
   messages SosMessage[]
   @@index([updatedAt])
+  @@index([isPublic, updatedAt])
 }
 
 model SosMessage {

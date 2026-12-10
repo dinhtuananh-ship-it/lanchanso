@@ -4,76 +4,77 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PublicShell } from "@/components/public-shell";
 
-const incidents = [
-  { name: "Lộ mật khẩu / OTP", steps: ["Ngừng chia sẻ mã và thoát cuộc trò chuyện nghi vấn.", "Đổi mật khẩu qua ứng dụng chính thức và đăng xuất các phiên lạ."] },
-  { name: "Đã chuyển tiền", steps: ["Dừng mọi khoản chuyển thêm.", "Gọi ngay ngân hàng qua số trên ứng dụng hoặc thẻ để được hỗ trợ."] },
-  { name: "Nghi thiết bị nhiễm mã độc", steps: ["Ngắt kết nối mạng và không mở ứng dụng lạ.", "Dùng thiết bị an toàn để đổi mật khẩu quan trọng."] },
-  { name: "Bị giả danh", steps: ["Không chuyển tiền hoặc cung cấp thông tin.", "Gọi lại qua số điện thoại đã biết để xác minh."] },
-  { name: "Bị đe dọa trực tuyến", steps: ["Lưu bằng chứng và không làm theo yêu cầu.", "Báo người lớn tin cậy hoặc cơ quan chức năng khi có nguy cơ trực tiếp."] },
-];
-type Chat = { id: string; category: string; messages: { id: string; sender: string; body: string; createdAt: string }[] };
+const categories = ["Lộ mật khẩu / OTP", "Đã chuyển tiền", "Nghi thiết bị nhiễm mã độc", "Bị giả danh", "Bị đe dọa trực tuyến"];
+type Thread = { id: string; category: string; author: string; createdAt: string; messages: { id: string; sender: string; body: string; createdAt: string }[] };
 
 export default function SosPage() {
-  const [selected, setSelected] = useState(0);
-  const [chat, setChat] = useState<Chat | null>(null);
-  const [message, setMessage] = useState("");
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [category, setCategory] = useState(categories[0]);
+  const [name, setName] = useState("");
+  const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [newId, setNewId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/sos", { cache: "no-store" });
-    if (response.ok) setChat((await response.json()).chat);
+    if (!response.ok) throw new Error("Không tải được câu hỏi SOS");
+    setThreads(await response.json());
   }, []);
   useEffect(() => {
-    refresh().catch(() => {});
+    refresh().catch(error => setError(error.message));
     const timer = setInterval(() => refresh().catch(() => {}), 3000);
     return () => clearInterval(timer);
   }, [refresh]);
 
-  async function start() {
-    setBusy(true);
-    try {
-      const response = await fetch("/api/sos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "start", category: incidents[selected].name }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-      await refresh();
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Không mở được chat"); }
-    finally { setBusy(false); }
-  }
-  async function send(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!message.trim()) return;
     setBusy(true);
     try {
-      const response = await fetch("/api/sos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "message", body: message }) });
+      const response = await fetch("/api/sos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ category, guestName: name, body }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
-      setMessage("");
+      setBody("");
+      setNewId(data.id);
       await refresh();
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Không gửi được tin nhắn"); }
+      toast.success("Đã đăng câu hỏi. Admin sẽ trả lời trong luồng này.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Không gửi được câu hỏi"); }
     finally { setBusy(false); }
   }
 
   return <PublicShell><main>
     <div className="subhero" style={{ background: "linear-gradient(120deg,#7f1d1d,#0f172a)" }}><div className="container">
-      <span className="eyebrow" style={{ color: "#fecaca" }}>SOS · HỖ TRỢ TRỰC TUYẾN</span>
-      <h1>Bình tĩnh. Chúng tôi ở đây để hỗ trợ.</h1>
-      <p>Chọn sự cố, xem bước xử lý đầu tiên và nhắn trực tiếp cho Admin. Chat tự cập nhật sau vài giây.</p>
+      <span className="eyebrow" style={{ color: "#fecaca" }}>SOS · HỎI ĐÁP CỘNG ĐỒNG</span>
+      <h1>Hỏi nhanh. Cùng xem cách xử lý.</h1>
+      <p>Đặt câu hỏi về sự cố an toàn mạng. Admin trả lời ngay bên dưới từng câu hỏi.</p>
     </div></div>
     <div className="container page">
-      <div className="notice bad" style={{ marginBottom: 22 }}>Nếu đang bị đe dọa an toàn trực tiếp, hãy liên hệ ngay người lớn tin cậy hoặc cơ quan chức năng. Chat có thể không có Admin trực 24/7.</div>
+      <div className="notice bad" style={{ marginBottom: 20 }}>Nếu bị đe dọa trực tiếp hoặc vừa chuyển tiền, hãy liên hệ ngay người lớn tin cậy, ngân hàng hoặc cơ quan chức năng. Admin có thể không trực 24/7.</div>
       <div className="grid grid-2" style={{ alignItems: "start" }}>
-        <section className="card card-pad"><h2 style={{ fontSize: 25 }}>Bạn đang gặp vấn đề gì?</h2>
-          <div className="grid">{incidents.map((incident, index) => <button type="button" className="btn btn-outline" key={incident.name} onClick={() => setSelected(index)} style={{ justifyContent: "flex-start", textAlign: "left", borderColor: selected === index ? "#2563eb" : undefined, background: selected === index ? "#eff6ff" : undefined }}>{incident.name}</button>)}</div>
-          <h3>Việc nên làm ngay</h3><ol style={{ paddingLeft: 22, lineHeight: 1.7 }}>{incidents[selected].steps.map(step => <li key={step}>{step}</li>)}</ol>
+        <section className="card card-pad"><h2 style={{ fontSize: 25 }}>Đặt câu hỏi SOS</h2>
+          <p className="muted">Tên hiển thị và câu hỏi của bạn sẽ được mọi người xem. Không nhập tên thật nếu muốn giữ riêng tư; không gửi OTP, mật khẩu hay thông tin tài chính.</p>
+          <form onSubmit={submit}>
+            <label className="field">Loại sự cố<select className="input" value={category} onChange={event => setCategory(event.target.value)}>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
+            <label className="field">Tên hiển thị<input className="input" value={name} onChange={event => setName(event.target.value)} required minLength={2} maxLength={50} placeholder="Ví dụ: Bạn học 10A4" /></label>
+            <label className="field">Câu hỏi<textarea className="input" value={body} onChange={event => setBody(event.target.value)} required minLength={5} maxLength={2000} placeholder="Mô tả ngắn sự cố và điều bạn cần hỏi" /></label>
+            <button className="btn btn-primary" disabled={busy}>{busy ? "Đang gửi..." : "Đăng câu hỏi"}</button>
+          </form>
         </section>
-        <section className="card card-pad"><h2 style={{ fontSize: 25 }}>Chat với Admin</h2>
-          {chat ? <><p className="muted">Chủ đề: {chat.category}</p><div className="sos-messages" aria-live="polite">
-            {chat.messages.length === 0 && <p className="muted">Hãy gửi tin nhắn đầu tiên. Admin sẽ trả lời tại đây.</p>}
-            {chat.messages.map(item => <div className={`sos-bubble ${item.sender === "ADMIN" ? "from-admin" : "from-user"}`} key={item.id}>
-              <strong>{item.sender === "ADMIN" ? "Admin" : "Bạn"}</strong><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleString("vi-VN")}</small>
-            </div>)}
-          </div><form onSubmit={send} className="sos-compose"><label className="field">Tin nhắn<textarea className="input" value={message} onChange={event => setMessage(event.target.value)} maxLength={2000} placeholder="Mô tả ngắn sự cố, không gửi OTP hay mật khẩu" /></label><button className="btn btn-primary" disabled={busy || !message.trim()}>Gửi tin nhắn</button></form></>
-          : <><p>Chọn một mục bên trái, rồi mở cuộc trò chuyện. Khách chưa đăng nhập vẫn có thể chat trên thiết bị này.</p><button className="btn btn-primary" onClick={start} disabled={busy}>{busy ? "Đang mở..." : "Bắt đầu chat"}</button></>}
+        <section><h2 style={{ fontSize: 25, marginTop: 0 }}>Câu hỏi cộng đồng</h2>
+          <p className="muted">Danh sách tự cập nhật sau vài giây. Mỗi câu trả lời của Admin nằm đúng dưới câu hỏi tương ứng.</p>
+          {error && <div className="notice bad">{error}</div>}
+          {!error && threads.length === 0 && <div className="notice">Chưa có câu hỏi nào. Hãy là người đầu tiên đặt câu hỏi.</div>}
+          <div className="grid">{threads.map(thread => <article className="card card-pad" key={thread.id} style={{ borderColor: thread.id === newId ? "#2563eb" : undefined }}>
+            <span className="pill">{thread.category}</span>
+            <p className="muted" style={{ fontSize: 13 }}>{thread.author} · {new Date(thread.createdAt).toLocaleString("vi-VN")}</p>
+            <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{thread.messages.find(item => item.sender === "GUEST")?.body}</p>
+            <h3>Phản hồi của Admin</h3>
+            {thread.messages.filter(item => item.sender === "ADMIN").length === 0
+              ? <p className="muted">Chưa có phản hồi.</p>
+              : thread.messages.filter(item => item.sender === "ADMIN").map(item => <div className="notice good" key={item.id} style={{ marginTop: 10 }}>
+                  <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.body}</p><small>{new Date(item.createdAt).toLocaleString("vi-VN")}</small>
+                </div>)}
+          </article>)}</div>
         </section>
       </div>
     </div>

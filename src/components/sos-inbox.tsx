@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 type Item = { id: string; category: string; name: string; updatedAt: string; unread: boolean; lastMessage: { body: string } | null };
-type Chat = { id: string; category: string; learner: { name: string } | null; messages: { id: string; sender: string; body: string; createdAt: string }[] };
+type Chat = { id: string; category: string; guestName: string | null; learner: { name: string } | null; messages: { id: string; sender: string; body: string; createdAt: string }[] };
 
 export function SosInbox() {
   const [items, setItems] = useState<Item[]>([]);
@@ -12,6 +12,7 @@ export function SosInbox() {
   const [chat, setChat] = useState<Chat | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const activeIdRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/admin/sos", { cache: "no-store" });
@@ -19,7 +20,10 @@ export function SosInbox() {
   }, []);
   const open = useCallback(async (id: string) => {
     const response = await fetch(`/api/admin/sos/${id}`, { cache: "no-store" });
-    if (response.ok) setChat(await response.json());
+    if (response.ok) {
+      const result = await response.json();
+      if (activeIdRef.current === id) setChat(result);
+    }
   }, []);
   useEffect(() => {
     refresh().catch(() => {});
@@ -29,7 +33,7 @@ export function SosInbox() {
 
   async function send(event: React.FormEvent) {
     event.preventDefault();
-    if (!activeId || !message.trim()) return;
+    if (!activeId || chat?.id !== activeId || !message.trim()) return;
     setBusy(true);
     try {
       const response = await fetch(`/api/admin/sos/${activeId}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ body: message }) });
@@ -45,14 +49,14 @@ export function SosInbox() {
   return <div className="grid grid-2" style={{ alignItems: "start" }}>
     <section className="card card-pad"><h2 style={{ fontSize: 24 }}>Cuộc trò chuyện {items.filter(item => item.unread).length > 0 && <span className="pill">{items.filter(item => item.unread).length} mới</span>}</h2>
       {items.length === 0 && <p className="muted">Chưa có tin nhắn SOS.</p>}
-      <div className="grid">{items.map(item => <button type="button" key={item.id} className="sos-inbox-item" onClick={() => { setActiveId(item.id); open(item.id).catch(() => {}); }}>
+      <div className="grid">{items.map(item => <button type="button" key={item.id} className="sos-inbox-item" onClick={() => { activeIdRef.current = item.id; setChat(null); setMessage(""); setActiveId(item.id); open(item.id).catch(() => {}); }}>
         <strong>{item.unread && <span className="sos-unread-dot" />} {item.category}</strong>
         <span>{item.name} · {new Date(item.updatedAt).toLocaleString("vi-VN")}</span>
         <small>{item.lastMessage?.body ?? "Chưa có tin nhắn"}</small>
       </button>)}</div>
     </section>
-    <section className="card card-pad"><h2 style={{ fontSize: 24 }}>Chat trực tuyến</h2>
-      {chat ? <><p className="muted">{chat.category} · {chat.learner?.name ?? "Khách vãng lai"}</p>
+    <section className="card card-pad"><h2 style={{ fontSize: 24 }}>Trả lời theo câu hỏi</h2>
+      {chat && chat.id === activeId ? <><p className="muted">Trả lời câu hỏi của {chat.guestName ?? chat.learner?.name ?? "Khách vãng lai"} · {chat.category}</p>
         <div className="sos-messages">{chat.messages.map(item => <div key={item.id} className={`sos-bubble ${item.sender === "ADMIN" ? "from-user" : "from-admin"}`}>
           <strong>{item.sender === "ADMIN" ? "Bạn" : "Khách"}</strong><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleString("vi-VN")}</small>
         </div>)}</div>
