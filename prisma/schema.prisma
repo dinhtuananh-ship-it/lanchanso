@@ -49,6 +49,7 @@ model Learner {
   updatedAt DateTime @updatedAt
   sessions PracticeSession[]
   tickets AnonymousTicket[]
+  sosChats SosChat[]
 }
 
 model Topic {
@@ -164,6 +165,29 @@ model AnonymousTicket {
   attachments TicketAttachment[]
   @@index([status, createdAt])
   @@index([learnerId, createdAt])
+}
+
+model SosChat {
+  id String @id @default(cuid())
+  category String
+  guestTokenHash String @unique
+  learnerId String?
+  learner Learner? @relation(fields: [learnerId], references: [id], onDelete: SetNull)
+  adminReadAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages SosMessage[]
+  @@index([updatedAt])
+}
+
+model SosMessage {
+  id String @id @default(cuid())
+  chatId String
+  chat SosChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender String
+  body String @db.Text
+  createdAt DateTime @default(now())
+  @@index([chatId, createdAt])
 }
 
 model TicketMessage {

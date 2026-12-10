@@ -1,6 +1,81 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
+
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { PublicShell } from "@/components/public-shell";
-const incidents=[{name:"Lộ mật khẩu / OTP",steps:["Ngừng chia sẻ mã và thoát cuộc trò chuyện nghi vấn.","Đổi mật khẩu qua ứng dụng hoặc website chính thức; đăng xuất các phiên lạ.","Liên hệ đơn vị cung cấp tài khoản hoặc ngân hàng nếu có giao dịch liên quan."]},{name:"Đã chuyển tiền",steps:["Dừng mọi khoản chuyển thêm, kể cả phí hoàn tiền.","Gọi ngay ngân hàng qua số trên ứng dụng hoặc thẻ để đề nghị hỗ trợ giao dịch.","Giữ biên lai, tin nhắn và trình báo cơ quan chức năng cùng người lớn tin cậy."]},{name:"Nghi thiết bị nhiễm mã độc",steps:["Ngắt kết nối mạng và không mở tệp hoặc ứng dụng lạ thêm.","Từ một thiết bị an toàn, đổi mật khẩu các tài khoản quan trọng.","Nhờ người có chuyên môn kiểm tra thiết bị; liên hệ ngân hàng nếu có ứng dụng tài chính."]},{name:"Bị giả danh",steps:["Không chuyển tiền hoặc cung cấp thông tin chỉ vì giọng nói, hình ảnh quen.","Gọi lại số điện thoại cũ hoặc hỏi Mật khẩu Gia đình.","Báo người bị mạo danh và cảnh báo nhóm liên quan qua kênh đã xác thực."]},{name:"Bị đe dọa trực tuyến",steps:["Không đáp trả hoặc làm theo yêu cầu của người đe dọa.","Lưu bằng chứng, chặn tài khoản sau khi lưu.","Báo người lớn tin cậy, nhà trường hoặc cơ quan chức năng khi có nguy cơ trực tiếp."]}];
-export default function SosPage(){const [selected,setSelected]=useState(0);return <PublicShell><main><div className="subhero" style={{background:"linear-gradient(120deg,#7f1d1d,#0f172a)"}}><div className="container"><span className="eyebrow" style={{color:"#fecaca"}}>SOS · 5 PHÚT VÀNG</span><h1>Bình tĩnh. Xử lý đúng sự cố.</h1><p>Chọn tình huống đang gặp. Các bước dưới đây là hướng dẫn ban đầu; hãy tìm người lớn hoặc đơn vị hỗ trợ phù hợp.</p></div></div><div className="container page"><div className="notice bad" style={{marginBottom:22}}>Nếu bạn đang bị đe dọa an toàn trực tiếp, hãy rời khỏi cuộc trò chuyện và liên hệ ngay người lớn tin cậy hoặc cơ quan chức năng tại địa phương.</div><div className="grid grid-2" style={{alignItems:"start"}}><div className="grid">{incidents.map((x,i)=><button className="card card-pad" key={x.name} onClick={()=>setSelected(i)} style={{textAlign:"left",borderColor:selected===i?"#ef4444":"#e2e8f0",fontWeight:800,fontSize:16}}>{x.name}</button>)}</div><div className="card card-pad"><span className="pill">HƯỚNG DẪN ƯU TIÊN</span><h2 style={{fontSize:29}}>{incidents[selected].name}</h2><ol style={{paddingLeft:22,lineHeight:1.8}}>{incidents[selected].steps.map(s=><li key={s} style={{marginBottom:12}}>{s}</li>)}</ol><Link className="btn btn-primary" href="/clinic">Gửi câu hỏi ẩn danh</Link><p className="muted" style={{fontSize:13}}>Đừng gửi OTP, mật khẩu hoặc mã PIN thật vào phiếu.</p></div></div></div></main></PublicShell>}
+
+const incidents = [
+  { name: "Lộ mật khẩu / OTP", steps: ["Ngừng chia sẻ mã và thoát cuộc trò chuyện nghi vấn.", "Đổi mật khẩu qua ứng dụng chính thức và đăng xuất các phiên lạ."] },
+  { name: "Đã chuyển tiền", steps: ["Dừng mọi khoản chuyển thêm.", "Gọi ngay ngân hàng qua số trên ứng dụng hoặc thẻ để được hỗ trợ."] },
+  { name: "Nghi thiết bị nhiễm mã độc", steps: ["Ngắt kết nối mạng và không mở ứng dụng lạ.", "Dùng thiết bị an toàn để đổi mật khẩu quan trọng."] },
+  { name: "Bị giả danh", steps: ["Không chuyển tiền hoặc cung cấp thông tin.", "Gọi lại qua số điện thoại đã biết để xác minh."] },
+  { name: "Bị đe dọa trực tuyến", steps: ["Lưu bằng chứng và không làm theo yêu cầu.", "Báo người lớn tin cậy hoặc cơ quan chức năng khi có nguy cơ trực tiếp."] },
+];
+type Chat = { id: string; category: string; messages: { id: string; sender: string; body: string; createdAt: string }[] };
+
+export default function SosPage() {
+  const [selected, setSelected] = useState(0);
+  const [chat, setChat] = useState<Chat | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const refresh = useCallback(async () => {
+    const response = await fetch("/api/sos", { cache: "no-store" });
+    if (response.ok) setChat((await response.json()).chat);
+  }, []);
+  useEffect(() => {
+    refresh().catch(() => {});
+    const timer = setInterval(() => refresh().catch(() => {}), 3000);
+    return () => clearInterval(timer);
+  }, [refresh]);
+
+  async function start() {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/sos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "start", category: incidents[selected].name }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      await refresh();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Không mở được chat"); }
+    finally { setBusy(false); }
+  }
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    if (!message.trim()) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/sos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "message", body: message }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setMessage("");
+      await refresh();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Không gửi được tin nhắn"); }
+    finally { setBusy(false); }
+  }
+
+  return <PublicShell><main>
+    <div className="subhero" style={{ background: "linear-gradient(120deg,#7f1d1d,#0f172a)" }}><div className="container">
+      <span className="eyebrow" style={{ color: "#fecaca" }}>SOS · HỖ TRỢ TRỰC TUYẾN</span>
+      <h1>Bình tĩnh. Chúng tôi ở đây để hỗ trợ.</h1>
+      <p>Chọn sự cố, xem bước xử lý đầu tiên và nhắn trực tiếp cho Admin. Chat tự cập nhật sau vài giây.</p>
+    </div></div>
+    <div className="container page">
+      <div className="notice bad" style={{ marginBottom: 22 }}>Nếu đang bị đe dọa an toàn trực tiếp, hãy liên hệ ngay người lớn tin cậy hoặc cơ quan chức năng. Chat có thể không có Admin trực 24/7.</div>
+      <div className="grid grid-2" style={{ alignItems: "start" }}>
+        <section className="card card-pad"><h2 style={{ fontSize: 25 }}>Bạn đang gặp vấn đề gì?</h2>
+          <div className="grid">{incidents.map((incident, index) => <button type="button" className="btn btn-outline" key={incident.name} onClick={() => setSelected(index)} style={{ justifyContent: "flex-start", textAlign: "left", borderColor: selected === index ? "#2563eb" : undefined, background: selected === index ? "#eff6ff" : undefined }}>{incident.name}</button>)}</div>
+          <h3>Việc nên làm ngay</h3><ol style={{ paddingLeft: 22, lineHeight: 1.7 }}>{incidents[selected].steps.map(step => <li key={step}>{step}</li>)}</ol>
+        </section>
+        <section className="card card-pad"><h2 style={{ fontSize: 25 }}>Chat với Admin</h2>
+          {chat ? <><p className="muted">Chủ đề: {chat.category}</p><div className="sos-messages" aria-live="polite">
+            {chat.messages.length === 0 && <p className="muted">Hãy gửi tin nhắn đầu tiên. Admin sẽ trả lời tại đây.</p>}
+            {chat.messages.map(item => <div className={`sos-bubble ${item.sender === "ADMIN" ? "from-admin" : "from-user"}`} key={item.id}>
+              <strong>{item.sender === "ADMIN" ? "Admin" : "Bạn"}</strong><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleString("vi-VN")}</small>
+            </div>)}
+          </div><form onSubmit={send} className="sos-compose"><label className="field">Tin nhắn<textarea className="input" value={message} onChange={event => setMessage(event.target.value)} maxLength={2000} placeholder="Mô tả ngắn sự cố, không gửi OTP hay mật khẩu" /></label><button className="btn btn-primary" disabled={busy || !message.trim()}>Gửi tin nhắn</button></form></>
+          : <><p>Chọn một mục bên trái, rồi mở cuộc trò chuyện. Khách chưa đăng nhập vẫn có thể chat trên thiết bị này.</p><button className="btn btn-primary" onClick={start} disabled={busy}>{busy ? "Đang mở..." : "Bắt đầu chat"}</button></>}
+        </section>
+      </div>
+    </div>
+  </main></PublicShell>;
+}

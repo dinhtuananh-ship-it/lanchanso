@@ -95,6 +95,18 @@ textarea.input { min-height:130px; resize:vertical; }
 .option:hover:not(:disabled) { border-color:#2563eb; background:#eff6ff; }
 .option-label { display:grid; place-items:center; flex:none; width:30px; height:30px; border-radius:9px; background:#dbeafe; color:#1d4ed8; font-weight:800; }
 .sim-message { background:#f1f5f9; border-radius:18px; padding:22px; border:1px solid #e2e8f0; line-height:1.65; }
+.sos-messages { display:flex; flex-direction:column; gap:10px; min-height:220px; max-height:420px; overflow-y:auto; padding:14px; border:1px solid #e2e8f0; border-radius:14px; background:#f8fafc; }
+.sos-bubble { max-width:85%; padding:10px 13px; border-radius:14px; line-height:1.5; overflow-wrap:anywhere; }
+.sos-bubble p { margin:5px 0; white-space:pre-wrap; }
+.sos-bubble small { opacity:.7; }
+.sos-bubble.from-user { align-self:flex-end; background:#2563eb; color:white; }
+.sos-bubble.from-admin { align-self:flex-start; background:white; color:#0f172a; border:1px solid #cbd5e1; }
+.sos-compose { margin-top:14px; }
+.sos-inbox-item { width:100%; text-align:left; display:grid; gap:5px; padding:13px; border:1px solid #cbd5e1; border-radius:12px; background:white; color:#0f172a; }
+.sos-inbox-item:hover { border-color:#2563eb; background:#eff6ff; }
+.sos-inbox-item span,.sos-inbox-item small { color:#64748b; }
+.sos-unread-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#ef4444; }
+.sos-nav-count { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:#ef4444; color:white!important; font-size:11px; }
 .progress { height:9px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
 .progress span { display:block; height:100%; background:linear-gradient(90deg,#2563eb,#10b981); }
 .admin-layout { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
