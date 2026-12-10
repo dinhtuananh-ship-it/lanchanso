@@ -12,7 +12,7 @@ export function LearnerMenu() {
   useEffect(() => {
     fetch("/api/auth/learner/me", { cache: "no-store" })
       .then((response) => response.json())
-      .then((data) => setLearner(data.user ?? data))
+      .then((data) => setLearner(data?.id && data?.name ? data as Learner : null))
       .catch(() => {})
       .finally(() => setLoaded(true));
   }, []);
