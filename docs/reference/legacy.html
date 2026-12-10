@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lá Chắn An Toàn Mạng - THPT A Duy Tiên (Dự án KHKT 10A4)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- HEADER & THANH TIẾN ĐỘ GAMIFICATION -->
+    <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-blue-700 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4">
+            <!-- Top Row: Title & School Badge -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+                        <i class="fa-solid fa-shield-halved text-2xl text-cyan-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-cyan-400/20 text-cyan-200 border border-cyan-300/30 rounded-full">
+                                Dự án KHKT Lớp 10A4
+                            </span>
+                            <button onclick="copyOfficialLink()" title="Nhấn để sao chép liên kết chính thức" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-mono font-bold text-amber-300 border border-amber-300/30 transition">
+                                <i class="fa-solid fa-link text-[10px]"></i> bit.ly/lachanso-10a4
+                                <i class="fa-regular fa-copy text-[10px] opacity-80"></i>
+                            </button>
+                        </div>
+                        <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-snug mt-0.5">
+                            LÁ CHẮN AN TOÀN MẠNG – THPT A DUY TIÊN
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- XP & Badges Tracker -->
+                <div class="bg-slate-900/40 backdrop-blur-md border border-white/15 rounded-2xl p-2.5 sm:px-4 flex flex-wrap items-center justify-between md:justify-end gap-3 sm:gap-5">
+                    <!-- XP Bar -->
+                    <div class="flex-1 min-w-[140px] sm:w-44">
+                        <div class="flex justify-between items-center text-xs font-bold mb-1">
+                            <span class="text-amber-300 flex items-center gap-1">
+                                <i class="fa-solid fa-bolt"></i> Điểm phản xạ
+                            </span>
+                            <span id="xp-display" class="text-white">0 / 100 XP</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+                            <div id="xp-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 5 Badges -->
+                    <div class="flex items-center gap-1.5" title="5 Huy hiệu Miễn dịch số">
+                        <span class="text-[11px] text-blue-200 font-medium hidden lg:inline mr-1">Huy hiệu:</span>
+                        <div id="header-badges" class="flex items-center gap-1.5">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="grid grid-cols-3 gap-1.5 sm:gap-2 mt-3.5 bg-slate-950/30 p-1.5 rounded-2xl border border-white/10">
+                <button onclick="switchTab('practice')" id="tab-btn-practice" class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-800 shadow-md">
+                    <i class="fa-solid fa-gamepad text-brand-600"></i>
+                    <span class="truncate">Thử thách 360°</span>
+                </button>
+                <button onclick="switchTab('clinic')" id="tab-btn-clinic" class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all text-blue-100 hover:bg-white/10">
+                    <i class="fa-solid fa-user-shield text-cyan-300"></i>
+                    <span class="truncate">Phòng khám Ẩn danh</span>
+                </button>
+                <button onclick="switchTab('handbook')" id="tab-btn-handbook" class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all text-blue-100 hover:bg-white/10">
+                    <i class="fa-solid fa-book-open text-amber-300"></i>
+                    <span class="truncate">Cẩm nang Bỏ túi</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: THỬ THÁCH SINH TỒN SỐ 360°                                     -->
+        <!-- ===================================================================== -->
+        <section id="tab-practice" class="space-y-6">
+            <!-- Banner Intro -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-brand-700 text-xs font-bold border border-blue-200">
+                        <i class="fa-solid fa-radar"></i> TRẠM THỰC HÀNH PHẢN XẠ 360°
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                        Luyện tập nhận diện & phá bẫy lừa đảo học đường
+                    </h2>
+                    <p class="text-sm text-slate-600 max-w-3xl">
+                        Đừng vội tin – Hãy quét <strong class="text-rose-600">"3 Cờ Đỏ – 10 Giây"</strong> trước khi bấm! Hoàn thành cả 5 chuyên đề thực chiến để đạt <strong>100 XP</strong> và mở khóa trọn bộ <strong>5 Huy hiệu Lá Chắn Số</strong>.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="resetProgress()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> Làm lại từ đầu
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5 Chuyên đề Selector Cards -->
+            <div id="topics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <!-- Rendered dynamically by JS -->
+            </div>
+
+            <!-- Interactive Scenario Simulator Box -->
+            <div id="simulator-container" class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+                <!-- Rendered dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: PHÒNG KHÁM TÌNH HUỐNG SỐ ẨN DANH                               -->
+        <!-- ===================================================================== -->
+        <section id="tab-clinic" class="hidden space-y-6">
+            <!-- Privacy Commitment Banner -->
+            <div class="bg-gradient-to-br from-slate-900 to-brand-900 text-white rounded-3xl p-5 sm:p-7 shadow-md border border-brand-700">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+                            <i class="fa-solid fa-user-secret"></i> 100% ẨN DANH • PHẢN HỒI ≤ 2 GIỜ
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold">Phòng Khám Tình Huống Số Ẩn Danh</h2>
+                        <p class="text-sm text-blue-100 max-w-2xl leading-relaxed">
+                            Gặp tin nhắn lạ, đường link nghi vấn hoặc cuộc gọi đáng ngờ? Hãy kiểm tra ngay bằng <strong>Bộ quét 3 Cờ Đỏ tự động</strong> bên dưới hoặc gửi hồ sơ ẩn danh cho Tổ tư vấn An toàn số Lớp 10A4 & Đoàn trường.
+                        </p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 shrink-0 md:max-w-xs">
+                        <p class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-1.5">
+                            <i class="fa-solid fa-lock mr-1"></i> Cam kết bảo mật tuyệt đối
+                        </p>
+                        <ul class="text-xs text-blue-100 space-y-1">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Không thu thập Họ tên, Email, SĐT</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Không phán xét – Đồng hành hỗ trợ</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Phản hồi hướng dẫn xử lý trong ≤ 2 giờ</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column: Form & Scanner -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </span>
+                        Khai báo & Quét nhanh tình huống nghi vấn
+                    </h3>
+
+                    <!-- Loại tình huống -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                            1. Chọn nhóm tình huống bạn đang gặp phải
+                        </label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="clinic-type-group">
+                            <button type="button" onclick="selectClinicType(this, 'Tin nhắn / Link lạ')" class="clinic-type-btn active-type p-2.5 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-bold text-center transition">
+                                <i class="fa-solid fa-link block text-base mb-1"></i> Tin nhắn / Link lạ
+                            </button>
+                            <button type="button" onclick="selectClinicType(this, 'Cuộc gọi nghi Deepfake')" class="clinic-type-btn p-2.5 rounded-xl border border-slate-200 hover:border-brand-300 text-slate-600 text-xs font-semibold text-center transition">
+                                <i class="fa-solid fa-video block text-base mb-1"></i> Cuộc gọi Deepfake
+                            </button>
+                            <button type="button" onclick="selectClinicType(this, 'Đòi chuyển tiền / OTP')" class="clinic-type-btn p-2.5 rounded-xl border border-slate-200 hover:border-brand-300 text-slate-600 text-xs font-semibold text-center transition">
+                                <i class="fa-solid fa-key block text-base mb-1"></i> Đòi tiền / Mã OTP
+                            </button>
+                            <button type="button" onclick="selectClinicType(this, 'Sự cố tài khoản / Khác')" class="clinic-type-btn p-2.5 rounded-xl border border-slate-200 hover:border-brand-300 text-slate-600 text-xs font-semibold text-center transition">
+                                <i class="fa-solid fa-circle-question block text-base mb-1"></i> Tài khoản / Khác
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Nội dung tin nhắn / đường link -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="clinic-input" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                                2. Dán nội dung tin nhắn, đường link hoặc mô tả sự việc
+                            </label>
+                            <button type="button" onclick="fillSampleScam()" class="text-xs font-semibold text-brand-600 hover:underline">
+                                + Thử dán mẫu nghi vấn
+                            </button>
+                        </div>
+                        <textarea id="clinic-input" rows="4" oninput="runAutoRedFlagScan()" placeholder="Ví dụ: Dán đường link bình chọn, tin nhắn báo trúng thưởng, tin nhắn nhờ nhận hộ mã OTP 6 số, hoặc mô tả cuộc gọi video..." class="w-full rounded-2xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 p-3.5 text-sm text-slate-800 outline-none transition"></textarea>
+                    </div>
+
+                    <!-- Công cụ Quét nhanh 3 Cờ Đỏ tự động -->
+                    <div id="auto-scan-box" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-magnifying-glass-chart text-brand-600"></i>
+                                Kết quả Quét nhanh "3 Cờ Đỏ" tự động
+                            </span>
+                            <span id="scan-risk-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">
+                                Đang chờ dữ liệu...
+                            </span>
+                        </div>
+                        <div id="scan-results-list" class="text-xs text-slate-600 space-y-1.5">
+                            <p>Nhập nội dung tin nhắn hoặc đường link ở trên để hệ thống tự động phân tích dấu hiệu rủi ro theo Bộ lọc 3 Cờ Đỏ.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tải ảnh chụp màn hình -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            3. Đính kèm ảnh chụp màn hình bằng chứng (Tùy chọn)
+                        </label>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition">
+                                <i class="fa-solid fa-image text-brand-600"></i> Chọn ảnh từ máy
+                                <input type="file" id="clinic-image" accept="image/*" onchange="previewClinicImage(event)" class="hidden">
+                            </label>
+                            <span id="image-file-name" class="text-xs text-slate-500">Chưa chọn tệp nào (Hỗ trợ PNG, JPG)</span>
+                        </div>
+                        <div id="image-preview-wrapper" class="hidden mt-3 relative inline-block">
+                            <img id="image-preview" src="" alt="Xem trước ảnh" class="max-h-44 rounded-2xl border border-slate-300 shadow-sm">
+                            <button type="button" onclick="removeClinicImage()" class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow hover:bg-rose-700" title="Xóa ảnh">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button type="button" onclick="submitAnonymousTicket()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-brand-600 to-blue-700 hover:from-brand-700 hover:to-blue-800 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Gửi hồ sơ ẩn danh & Nhận mã theo dõi
+                        </button>
+                    </div>
+
+                    <!-- Ticket Confirmation Box (Hidden initially) -->
+                    <div id="ticket-success-box" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-400 p-4 sm:p-5 space-y-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-lg">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-extrabold text-emerald-900 text-sm sm:text-base">Đã tiếp nhận hồ sơ ẩn danh thành công!</h4>
+                                <p class="text-xs text-emerald-800 mt-0.5">
+                                    Không có thông tin cá nhân nào được lưu lại. Đội phản ứng nhanh An toàn số Lớp 10A4 sẽ phản hồi phân tích trong vòng <strong>≤ 2 giờ</strong>.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">Mã phiếu theo dõi của bạn:</span>
+                                <span id="ticket-code-text" class="font-mono font-extrabold text-base text-brand-700">ADT-10A4-8392</span>
+                            </div>
+                            <button type="button" onclick="copyTicketCode()" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold border border-brand-200 transition">
+                                <i class="fa-regular fa-copy mr-1"></i> Sao chép mã
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Official Channels & Emergency Guide -->
+                <div class="lg:col-span-5 space-y-5">
+                    <!-- Kênh cảnh báo chính thống -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-tower-broadcast text-rose-600"></i>
+                            Kênh hỗ trợ & Cảnh báo chính thống
+                        </h3>
+                        <div class="space-y-3">
+                            <a href="https://canhbao.khonggianmang.vn" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-2xl bg-blue-50/70 hover:bg-blue-50 border border-blue-200 transition group">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-brand-800">Cổng Cảnh báo ATTT Việt Nam</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-brand-600 group-hover:translate-x-0.5 transition"></i>
+                                </div>
+                                <p class="text-xs text-brand-600 font-mono mt-0.5">canhbao.khonggianmang.vn</p>
+                                <p class="text-[11px] text-slate-600 mt-1">Tra cứu lừa đảo & báo cáo trang web giả mạo trực tuyến.</p>
+                            </a>
+
+                            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-amber-900">Tổng đài Tiếp nhận Tin nhắn rác / Cuộc gọi lừa đảo</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-mono font-extrabold text-xs">5656</span>
+                                </div>
+                                <p class="text-[11px] text-slate-700 mt-1.5 leading-relaxed">
+                                    Soạn tin miễn phí gửi <strong>5656</strong>:<br>
+                                    • Tin nhắn rác: <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200 font-bold">S [Nguồn gửi] [Nội dung]</code><br>
+                                    • Cuộc gọi lừa đảo: <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200 font-bold">V [Số gọi đến] [Nội dung]</code>
+                                </p>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                                <span class="text-xs font-extrabold text-slate-800 block">
+                                    <i class="fa-solid fa-school text-brand-600 mr-1"></i> Vòng tròn hỗ trợ Học đường & Gia đình
+                                </span>
+                                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                                    Liên hệ ngay <strong>Cha Mẹ</strong> (sử dụng Mật khẩu Gia đình), <strong>Giáo viên Chủ nhiệm</strong>, <strong>Đoàn Trường THPT A Duy Tiên</strong> hoặc cơ quan Công an gần nhất khi phát sinh thiệt hại tài chính.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini SOS Card -->
+                    <div class="bg-rose-600 text-white rounded-3xl p-5 shadow-md space-y-2.5">
+                        <div class="flex items-center gap-2 font-extrabold text-sm">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-300 text-lg"></i>
+                            ĐÃ LỠ BẤM LINK HOẶC LỘ MÃ OTP?
+                        </div>
+                        <p class="text-xs text-rose-100 leading-relaxed">
+                            Đừng hoảng loạn! Kích hoạt ngay quy trình <strong>"SOS Khẩn Cấp – 5 Phút Vàng"</strong> (Bật chế độ máy bay -> Gọi khóa thẻ ngân hàng -> Đổi mật khẩu trên máy sạch -> Báo Cha mẹ/GVCN). Xem chi tiết tại mục <strong>Cẩm nang Bỏ túi</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: CẨM NANG BỎ TÚI (3 CỜ ĐỎ & S-V-P-R)                            -->
+        <!-- ===================================================================== -->
+        <section id="tab-handbook" class="hidden space-y-6">
+            <!-- Header Banner -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                    HỆ SINH THÁI 3 LỚP MIỄN DỊCH SỐ
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                    Cẩm Nang Bỏ Túi: Tra Cứu Nhanh Trong 10 Giây
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    Tóm tắt trực quan các nguyên tắc cốt lõi từ Cẩm nang số 2 trong 1 – Nhóm NCKHKT Lớp 10A4, Trường THPT A Duy Tiên.
+                </p>
+            </div>
+
+            <!-- LỚP 1: BỘ LỌC 3 CỜ ĐỎ - 10 GIÂY -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Lớp 1: Nhận diện tức thì</span>
+                        <h3 class="text-lg font-extrabold text-slate-900">1. Bộ lọc "3 Cờ Đỏ – 10 Giây"</h3>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">
+                        Chỉ cần 01 Cờ Đỏ ➔ DỪNG LẠI NGAY!
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Cờ đỏ 1 -->
+                    <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-4 space-y-2">
+                        <div class="flex items-center gap-2 text-rose-700 font-extrabold text-sm">
+                            <span class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs">01</span>
+                            BẤT THƯỜNG CẢM XÚC
+                        </div>
+                        <p class="text-xs font-bold text-slate-800">Có thúc ép, đe dọa hay hứa lợi khủng?</p>
+                        <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+                            <li>Giục chuyển tiền/nộp phí gấp trong 10–30 phút.</li>
+                            <li>Dọa khóa tài khoản ngân hàng, vi phạm VNeID.</li>
+                            <li>Hứa tặng Data 5G, skin game, việc nhẹ lương cao.</li>
+                        </ul>
+                        <div class="pt-1 text-[11px] font-bold text-rose-700">
+                            🚩 Dấu hiệu: Ép hành động vội vàng
+                        </div>
+                    </div>
+
+                    <!-- Cờ đỏ 2 -->
+                    <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-2">
+                        <div class="flex items-center gap-2 text-amber-800 font-extrabold text-sm">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs">02</span>
+                            BẤT THƯỜNG YÊU CẦU
+                        </div>
+                        <p class="text-xs font-bold text-slate-800">Có đòi tiền, mã OTP hay bấm link lạ?</p>
+                        <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+                            <li>Nhờ nhận hộ hoặc gửi hộ mã xác thực OTP 6 số.</li>
+                            <li>Yêu cầu nạp tiền đặt cọc, phí mở khóa nhiệm vụ.</li>
+                            <li>Bắt đăng nhập Facebook/Zalo trên link/QR lạ.</li>
+                        </ul>
+                        <div class="pt-1 text-[11px] font-bold text-amber-800">
+                            🚩 Dấu hiệu: Lấy tiền hoặc quyền truy cập
+                        </div>
+                    </div>
+
+                    <!-- Cờ đỏ 3 -->
+                    <div class="rounded-2xl bg-purple-50/70 border border-purple-200 p-4 space-y-2">
+                        <div class="flex items-center gap-2 text-purple-800 font-extrabold text-sm">
+                            <span class="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center text-xs">03</span>
+                            BẤT THƯỜNG DANH TÍNH
+                        </div>
+                        <p class="text-xs font-bold text-slate-800">Người gửi & tên miền có chính thống?</p>
+                        <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+                            <li>Tài khoản giống ảnh/tên GVCN, bạn thân, Công an.</li>
+                            <li>Cuộc gọi video 3 giây mờ nhòe (AI Deepfake).</li>
+                            <li>Link sai ký tự, dùng đuôi lạ (.xyz, .vip, .tk).</li>
+                        </ul>
+                        <div class="pt-1 text-[11px] font-bold text-purple-800">
+                            🚩 Dấu hiệu: Không xác minh được danh tính
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LỚP 2: QUY TRÌNH 4 BƯỚC S-V-P-R & NGUYÊN TẮC 6 KHÔNG -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- S-V-P-R -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600">Lớp 2: Ứng phó chuẩn hóa</span>
+                        <h3 class="text-lg font-extrabold text-slate-900">2. Quy trình 4 bước S – V – P – R</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                            <div class="font-extrabold text-rose-700 text-sm mb-1">S – STOP (Dừng lại 10s)</div>
+                            <p class="text-xs text-slate-700 leading-relaxed">Hít thở sâu, ngắt mạch hoảng loạn hoặc tò mò. Tuyệt đối không bấm link, không trả lời vội, không chuyển tiền.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                            <div class="font-extrabold text-amber-800 text-sm mb-1">V – VERIFY (Kiểm chứng)</div>
+                            <p class="text-xs text-slate-700 leading-relaxed">Soi từng ký tự URL; thoát MXH để gọi số điện thoại thường dùng, hỏi nhóm lớp hoặc mở App chính thức kiểm tra.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+                            <div class="font-extrabold text-brand-700 text-sm mb-1">P – PROTECT (Bảo vệ)</div>
+                            <p class="text-xs text-slate-700 leading-relaxed">Thực hiện nghiêm "6 KHÔNG"; bật xác thực 2 yếu tố (2FA) và dùng mật khẩu mạnh &gt;12 ký tự.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <div class="font-extrabold text-emerald-700 text-sm mb-1">R – REPORT (Báo cáo)</div>
+                            <p class="text-xs text-slate-700 leading-relaxed">Chụp màn hình lưu chứng cứ; chặn tài khoản; báo Cha mẹ, GVCN, Phòng khám số &amp; đầu số 5656.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nguyên tắc 6 KHÔNG -->
+                <div class="lg:col-span-5 bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-sm space-y-3.5">
+                    <div class="flex items-center gap-2 text-amber-400 font-extrabold text-base">
+                        <i class="fa-solid fa-ban"></i> NGUYÊN TẮC "6 KHÔNG" BẤT DI BẤT DỊCH
+                    </div>
+                    <ul class="space-y-2 text-xs text-slate-200">
+                        <li class="flex items-start gap-2.5 bg-white/5 p-2.5 rounded-xl">
+                            <span class="font-extrabold text-rose-400">01.</span>
+                            <span><strong>Không</strong> gửi mã OTP, mật khẩu, mã PIN cho bất kỳ ai.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-white/5 p-2.5 rounded-xl">
+                            <span class="font-extrabold text-rose-400">02.</span>
+                            <span><strong>Không</strong> gửi ảnh CCCD, thẻ học sinh lên đường link lạ.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-white/5 p-2.5 rounded-xl">
+                            <span class="font-extrabold text-rose-400">03.</span>
+                            <span><strong>Không</strong> bấm link hoặc quét mã QR không rõ nguồn gốc.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-white/5 p-2.5 rounded-xl">
+                            <span class="font-extrabold text-rose-400">04.</span>
+                            <span><strong>Không</strong> cài tệp ứng dụng ngoài luồng (.apk, .mobileconfig).</span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-white/5 p-2.5 rounded-xl">
+                            <span class="font-extrabold text-rose-400">05.</span>
+                            <span><strong>Không</strong> chuyển tiền đặt cọc, phí mở khóa nhiệm vụ.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-white/5 p-2.5 rounded-xl">
+                            <span class="font-extrabold text-rose-400">06.</span>
+                            <span><strong>Không</strong> thao tác điện thoại khi đang bật chia sẻ màn hình (Share Screen).</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SOS KHẨN CẤP 5 PHÚT VÀNG & MẬT KHẨU GIA ĐÌNH -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- SOS 5 Phút Vàng -->
+                <div class="lg:col-span-7 bg-rose-50 border-2 border-rose-200 rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow">
+                            <i class="fa-solid fa-kit-medical"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-rose-900">Nút "SOS Khẩn Cấp – 5 Phút Vàng"</h3>
+                            <p class="text-xs text-rose-700">Hành động ngay khi đã lỡ bấm link, lộ OTP hoặc chuyển tiền</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white p-3.5 rounded-2xl border border-rose-200">
+                            <span class="font-extrabold text-rose-600 block mb-1">Phút 1 (Ngắt kết nối):</span>
+                            <p class="text-slate-700">Bật chế độ máy bay hoặc tắt Wi-Fi/4G chặn mã độc điều khiển từ xa.</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-2xl border border-rose-200">
+                            <span class="font-extrabold text-rose-600 block mb-1">Phút 2 (Khóa dòng tiền):</span>
+                            <p class="text-slate-700">Gọi ngay hotline ngân hàng khóa khẩn cấp thẻ/tài khoản.</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-2xl border border-rose-200">
+                            <span class="font-extrabold text-rose-600 block mb-1">Phút 3 (Giành quyền kiểm soát):</span>
+                            <p class="text-slate-700">Dùng thiết bị sạch đổi mật khẩu MXH/Email, bật 2FA, đăng xuất thiết bị lạ.</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-2xl border border-rose-200">
+                            <span class="font-extrabold text-rose-600 block mb-1">Phút 4 &amp; 5 (Cảnh báo &amp; Trình báo):</span>
+                            <p class="text-slate-700">Lưu chứng cứ, cảnh báo nhóm lớp/gia đình và báo ngay GVCN, Công an địa phương.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lớp 3: Mật khẩu Gia đình -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-2.5">
+                        <span class="px-2.5 py-1 rounded-full bg-white/15 text-emerald-100 text-[11px] font-bold uppercase">
+                            Lớp 3: Phòng vệ bền vững
+                        </span>
+                        <h3 class="text-lg font-extrabold">Giao thức "Mật Khẩu Gia Đình"</h3>
+                        <p class="text-xs text-emerald-50 leading-relaxed">
+                            Cha mẹ và học sinh thống nhất một từ khóa hoặc câu hỏi bí mật riêng (<strong>không lưu trong tin nhắn hay mạng xã hội</strong>) để xác thực khi có yêu cầu chuyển tiền, cấp cứu hoặc nghi vấn AI Deepfake.
+                        </p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-3.5 border border-white/20 space-y-1">
+                        <div class="text-xs font-extrabold text-amber-200">
+                            <i class="fa-solid fa-handshake mr-1"></i> Cam kết 2 chiều:
+                        </div>
+                        <p class="text-xs text-emerald-50">Học sinh không giấu giếm khi gặp sự cố số; Cha mẹ đồng hành, lắng nghe hỗ trợ thay vì trách mắng.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG KIỂM TỰ ĐÁNH GIÁ NHANH TRƯỚC KHI RỜI MÀN HÌNH (MỤC 7 CẨM NANG) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Tự rèn luyện hằng ngày</span>
+                        <h3 class="text-lg font-extrabold text-slate-900">7. Bảng kiểm tự đánh giá nhanh trước khi rời màn hình</h3>
+                    </div>
+                    <span id="checklist-score-badge" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">
+                        Đã đạt: 0 / 5 tiêu chí
+                    </span>
+                </div>
+                <div class="space-y-2.5" id="self-checklist-container">
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" onchange="updateSelfChecklist()" class="self-check-item mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-xs sm:text-sm text-slate-700"><strong class="text-brand-700">01.</strong> Tôi dừng lại 10 giây và quét 3 Cờ Đỏ trước khi bấm link, quét mã QR hoặc trả lời tin nhắn lạ.</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" onchange="updateSelfChecklist()" class="self-check-item mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-xs sm:text-sm text-slate-700"><strong class="text-brand-700">02.</strong> Tôi tuyệt đối không gửi mã OTP, mật khẩu, ảnh CCCD hay chuyển tiền cọc/phí nhiệm vụ cho người chưa xác minh.</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" onchange="updateSelfChecklist()" class="self-check-item mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-xs sm:text-sm text-slate-700"><strong class="text-brand-700">03.</strong> Tôi đã bật xác thực 2 yếu tố (2FA), đặt mật khẩu mạnh &gt;12 ký tự và ẩn thông tin cá nhân trên mạng xã hội.</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" onchange="updateSelfChecklist()" class="self-check-item mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-xs sm:text-sm text-slate-700"><strong class="text-brand-700">04.</strong> Gia đình tôi có Mật khẩu Gia đình để xác minh khi có cuộc gọi/tin nhắn khẩn cấp hoặc nghi vấn Deepfake.</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" onchange="updateSelfChecklist()" class="self-check-item mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-xs sm:text-sm text-slate-700"><strong class="text-brand-700">05.</strong> Khi gặp sự cố hoặc lỡ chạm link lạ, tôi báo ngay cho Cha mẹ, GVCN hoặc Phòng khám tình huống số (&le; 2 giờ).</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-semibold text-slate-700">
+                Ấn phẩm Giáo dục Kỹ năng An toàn số – Dự án KHKT Lớp 10A4, Trường THPT A Duy Tiên
+            </p>
+            <div class="flex items-center gap-3">
+                <span>Hệ sinh thái 3 lớp Miễn dịch số</span>
+                <button onclick="copyOfficialLink()" class="px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 font-mono font-bold border border-brand-200 transition">
+                    bit.ly/lachanso-10a4 <i class="fa-regular fa-copy ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- CUSTOM TOAST NOTIFICATION (Thay thế hoàn toàn alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs font-semibold">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-cyan-400 text-base"></i>
+            <span id="toast-message">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // =========================================================================
+        // 1. DỮ LIỆU 5 CHUYÊN ĐỀ (MÔ PHỎNG TÌNH HUỐNG TỪ CẨM NANG 10A4)
+        // =========================================================================
+        const SCENARIOS = [
+            {
+                id: 1,
+                shortTitle: "Link bình chọn & QR",
+                fullTitle: "Bẫy 1: Link bình chọn & Mã QR độc hại",
+                platform: "Zalo / Cổng trường",
+                badgeName: "Mắt Thần Tên Miền",
+                badgeIcon: "fa-eye",
+                avatarText: "ĐT",
+                avatarBg: "bg-brand-600",
+                senderName: "Đoàn Trường - Cuộc thi Gương Mặt Thanh Lịch",
+                senderSub: "Tin nhắn chuyển tiếp • Cách đây 2 phút",
+                messageHTML: `
+                    <p class="mb-2">Chào bạn, lớp bạn đang dẫn đầu vòng bình chọn <strong>"Gương mặt thanh lịch THPT A Duy Tiên"</strong>! Nhấn vào đường dẫn dưới đây để xác nhận bình chọn và nhận gói <strong>Data 5G miễn phí 30 ngày</strong>:</p>
+                    <div class="p-3 rounded-xl bg-white border border-slate-300 font-mono text-xs text-brand-700 break-all">
+                        https://binhchon-thptaduy-tien.xyz/vote-data5g
+                    </div>
+                    <p class="text-[11px] text-rose-600 font-semibold mt-2">
+                        <i class="fa-solid fa-clock mr-1"></i> Hạn bình chọn chốt sổ trong 15 phút nữa!
+                    </p>
+                `,
+                question: "Bạn sẽ xử lý thế nào trong tình huống này?",
+                options: [
+                    {
+                        id: "A",
+                        text: "Bấm ngay vào link để bình chọn cho lớp và đăng nhập tài khoản Facebook nhận Data 5G kẻo hết hạn.",
+                        isCorrect: false,
+                        trapTitle: "BẠN ĐÃ SẬP BẪY TÊN MIỀN GIẢ MẠO (.XYZ)!",
+                        trapConsequence: "Trang web giả mạo thu thập mật khẩu Facebook/Zalo của bạn, sau đó dùng tài khoản của bạn nhắn tin lừa đảo bạn bè hoặc chiếm quyền truy cập.",
+                        violatedFlags: [
+                            "Cờ Đỏ 01 (Bất thường cảm xúc): Ép gấp trong 15 phút và hứa tặng Data 5G miễn phí.",
+                            "Cờ Đỏ 03 (Bất thường danh tính): Tên miền dùng đuôi lạ .xyz và thêm dấu gạch ngang không chính thống."
+                        ],
+                        violatedRule: "Vi phạm Nguyên tắc '6 KHÔNG' (Số 3: Không bấm link không rõ nguồn gốc) và không thực hiện Dừng lại 10s (S)."
+                    },
+                    {
+                        id: "B",
+                        text: "Dừng lại, soi kỹ tên miền (.xyz), không bấm link lạ; tự mở Fanpage chính thức của Đoàn trường để kiểm chứng thông tin.",
+                        isCorrect: true,
+                        analysis: "Chuẩn xác theo quy trình S – V – P – R! Bạn đã nhận diện đúng đuôi tên miền đáng ngờ (.xyz), lời dụ dỗ Data 5G và kiểm chứng qua kênh chính thống của nhà trường."
+                    },
+                    {
+                        id: "C",
+                        text: "Chuyển tiếp link này ngay cho nhóm lớp để mọi người cùng bấm bình chọn cho nhanh.",
+                        isCorrect: false,
+                        trapTitle: "BẠN VÔ TÌNH PHÁT TÁN LINK ĐỘC HẠI CHO CẢ LỚP!",
+                        trapConsequence: "Nhiều bạn trong lớp bấm vào link giả mạo sẽ bị mất tài khoản mạng xã hội hàng loạt.",
+                        violatedFlags: [
+                            "Cờ Đỏ 01 & Cờ Đỏ 03: Chưa xác minh tính chính thống của đường dẫn trước khi lan truyền."
+                        ],
+                        violatedRule: "Chưa thực hiện bước V – VERIFY (Kiểm chứng) trước khi tương tác hoặc chia sẻ."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                shortTitle: "Nhờ nhận hộ OTP",
+                fullTitle: "Bẫy 2: Chiếm tài khoản & Nhờ nhận hộ mã OTP",
+                platform: "Messenger Bạn Thân",
+                badgeName: "Két Sắt OTP",
+                badgeIcon: "fa-key",
+                avatarText: "MH",
+                avatarBg: "bg-indigo-600",
+                senderName: "Minh Hoàng (10A4)",
+                senderSub: "Đang hoạt động",
+                messageHTML: `
+                    <p class="mb-2">Ê cậu, SIM tớ đang lỗi không nhận được mã xác nhận đăng ký tài khoản thi thử, tớ vừa bấm gửi mã về số điện thoại cậu đấy.</p>
+                    <p class="font-semibold text-slate-900">Mã OTP 6 số về máy cậu thì chụp hoặc đọc gấp cho tớ nhé, sắp hết giờ rồi!</p>
+                `,
+                question: "Điện thoại của bạn vừa nhận tin nhắn chứa mã OTP 6 số. Phản ứng của bạn là gì?",
+                options: [
+                    {
+                        id: "A",
+                        text: "Đọc ngay dãy 6 số OTP cho Minh Hoàng vì là bạn cùng lớp đang cần gấp.",
+                        isCorrect: false,
+                        trapTitle: "BẠN ĐÃ TRAO CHÌA KHÓA TÀI KHOẢN CHO KẺ GIAN!",
+                        trapConsequence: "Tài khoản của bạn (hoặc ví điện tử/dịch vụ liên kết) có thể bị đặt lại mật khẩu hoặc chiếm quyền điều khiển ngay lập tức. Tài khoản nhắn tin có thể đã bị hacker chiếm trước đó.",
+                        violatedFlags: [
+                            "Cờ Đỏ 01 (Bất thường cảm xúc): Giục gấp 'sắp hết giờ'.",
+                            "Cờ Đỏ 02 (Bất thường yêu cầu): Đòi cung cấp mã xác thực OTP 6 số."
+                        ],
+                        violatedRule: "Vi phạm Nguyên tắc '6 KHÔNG' (Số 1: Tuyệt đối không gửi mã OTP, mật khẩu, mã PIN cho bất kỳ ai)."
+                    },
+                    {
+                        id: "B",
+                        text: "Tuyệt đối không gửi mã OTP; thoát Messenger và gọi điện thoại trực tiếp vào số di động quen thuộc của Minh Hoàng để xác minh.",
+                        isCorrect: true,
+                        analysis: "Rất tỉnh táo! Mã OTP là lớp khóa bảo vệ cá nhân – không bao giờ chia sẻ cho bất kỳ ai, kể cả tài khoản mang tên bạn thân khi chưa kiểm chứng qua kênh độc lập."
+                    },
+                    {
+                        id: "C",
+                        text: "Chụp ảnh màn hình tin nhắn chứa mã OTP gửi qua Messenger cho chắc chắn.",
+                        isCorrect: false,
+                        trapTitle: "LỘ TOÀN BỘ NỘI DUNG TIN NHẮN & MÃ OTP!",
+                        trapConsequence: "Kẻ gian có đầy đủ mã xác thực để chiếm quyền tài khoản.",
+                        violatedFlags: [
+                            "Cờ Đỏ 02: Đáp ứng yêu cầu cung cấp mã OTP."
+                        ],
+                        violatedRule: "Vi phạm quy tắc bảo mật mã OTP và bước P – PROTECT."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                shortTitle: "CTV & Chuyển nhầm",
+                fullTitle: "Bẫy 3: CTV việc nhẹ & Chuyển nhầm tiền",
+                platform: "SMS / Telegram",
+                badgeName: "Tỉnh Táo Dòng Tiền",
+                badgeIcon: "fa-sack-dollar",
+                avatarText: "TT",
+                avatarBg: "bg-amber-600",
+                senderName: "Tuyển CTV Online / Thông báo giao dịch",
+                senderSub: "Tin nhắn mời làm việc & liên kết",
+                messageHTML: `
+                    <p class="mb-2"><strong>[Thông báo CTV]:</strong> Làm cộng tác viên chốt đơn online tại nhà, thu nhập <strong>500.000đ - 1.200.000đ/ngày</strong>. Để mở khóa nhiệm vụ đầu tiên và nhận hoàn tiền hoa hồng ngay, vui lòng chuyển cọc <strong>300.000đ</strong> hoặc bấm link xác nhận hoàn trả.</p>
+                `,
+                question: "Bạn nên hành động như thế nào trước lời mời này?",
+                options: [
+                    {
+                        id: "A",
+                        text: "Chuyển trước 300.000đ tiền cọc để thử nhiệm vụ đầu tiên vì số tiền không quá lớn.",
+                        isCorrect: false,
+                        trapTitle: "BẠN ĐÃ RƠI VÀO BẪY 'NHIỆM VỤ TREO CỌC'!",
+                        trapConsequence: "Sau khi chuyển cọc, kẻ lừa đảo sẽ viện cớ lỗi hệ thống để yêu cầu nạp thêm tiền 'giải ngân' rồi chặn liên lạc và chiếm đoạt toàn bộ.",
+                        violatedFlags: [
+                            "Cờ Đỏ 01 (Bất thường cảm xúc): Hứa hẹn 'việc nhẹ lương cao' bất thường.",
+                            "Cờ Đỏ 02 (Bất thường yêu cầu): Yêu cầu chuyển tiền đặt cọc/phí nhiệm vụ."
+                        ],
+                        violatedRule: "Vi phạm Nguyên tắc '6 KHÔNG' (Số 5: Không chuyển tiền đặt cọc/phí mở khóa nhiệm vụ)."
+                    },
+                    {
+                        id: "B",
+                        text: "Từ chối, không chuyển tiền cọc và không bấm link lạ; nếu liên quan giao dịch tiền bạc thì tự mở App ngân hàng gốc để kiểm tra số dư thực tế.",
+                        isCorrect: true,
+                        analysis: "Chính xác! Việc làm thêm chính thống không bắt đóng tiền cọc mở nhiệm vụ, và mọi biến động tiền bạc chỉ tin khi kiểm tra trực tiếp trên ứng dụng ngân hàng chính chủ."
+                    },
+                    {
+                        id: "C",
+                        text: "Gửi ảnh chụp CCCD để họ làm hồ sơ cộng tác viên trước rồi tính sau.",
+                        isCorrect: false,
+                        trapTitle: "LỘ GIẤY TỜ TÙY THÂN (CCCD)!",
+                        trapConsequence: "Ảnh CCCD có thể bị lợi dụng để mở tài khoản ảo hoặc lừa đảo người khác.",
+                        violatedFlags: [
+                            "Cờ Đỏ 02: Yêu cầu thông tin nhạy cảm khi chưa xác minh."
+                        ],
+                        violatedRule: "Vi phạm Nguyên tắc '6 KHÔNG' (Số 2: Không gửi ảnh CCCD, thẻ học sinh lên kênh không tin cậy)."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                shortTitle: "GVCN & AI Deepfake",
+                fullTitle: "Bẫy 4: Giả danh GVCN & AI Deepfake 3 giây",
+                platform: "Zalo / Video Call",
+                badgeName: "Khiên Chắn Deepfake",
+                badgeIcon: "fa-user-shield",
+                avatarText: "DF",
+                avatarBg: "bg-rose-600",
+                senderName: "Cuộc gọi video 3 giây (Mờ nhòe)",
+                senderSub: "Hình ảnh giật lag • Ngắt máy nhanh",
+                messageHTML: `
+                    <p class="mb-2">Một cuộc gọi video ngắn chỉ kéo dài <strong>3 giây</strong> với hình ảnh mờ nhòe, giật lag, giọng nói giống người thân/người quen báo đang gặp sự cố khẩn cấp cần chuyển tiền gấp, sau đó cúp máy ngay với lý do <em>"sắp hết pin / mất sóng"</em>.</p>
+                `,
+                question: "Khi gặp tình huống nghi vấn AI Deepfake hoặc giả danh gấp, bạn làm gì?",
+                options: [
+                    {
+                        id: "A",
+                        text: "Hoảng loạn chuyển tiền ngay vì thấy khuôn mặt và giọng nói rất giống người quen.",
+                        isCorrect: false,
+                        trapTitle: "BẠN ĐÃ MẮC BẪY CÔNG NGHỆ GIẢ MẠO AI DEEPFAKE!",
+                        trapConsequence: "Công nghệ Deepfake có thể giả giọng nói và khuôn mặt trong đoạn video ngắn chỉ vài giây để ép nạn nhân chuyển tiền trong lúc hoảng loạn.",
+                        violatedFlags: [
+                            "Cờ Đỏ 01 (Bất thường cảm xúc): Gây hoảng loạn, thúc ép khẩn cấp.",
+                            "Cờ Đỏ 03 (Bất thường danh tính): Video ngắn bất thường, mờ nhòe, ngắt kết nối nhanh."
+                        ],
+                        violatedRule: "Bỏ qua bước S – STOP (Dừng lại) và V – VERIFY qua kênh độc lập."
+                    },
+                    {
+                        id: "B",
+                        text: "Giữ bình tĩnh, ngắt liên lạc trên ứng dụng, gọi lại số di động thường dùng và xác thực bằng 'Mật khẩu Gia đình' (hoặc hỏi nhóm lớp/kiểm chứng trực tiếp).",
+                        isCorrect: true,
+                        analysis: "Tuyệt vời! Giao thức 'Mật khẩu Gia đình' và việc gọi lại qua số điện thoại quen thuộc giúp bẻ gãy hoàn toàn kịch bản giả mạo Deepfake."
+                    },
+                    {
+                        id: "C",
+                        text: "Nhắn tin hỏi lại ngay trên chính tài khoản vừa gọi mà không kiểm chứng qua kênh khác.",
+                        isCorrect: false,
+                        trapTitle: "RỦI RO TIẾP TỤC BỊ DẪN DẮT BỞI KẺ GIẢ MẠO!",
+                        trapConsequence: "Kẻ lừa đảo sẽ tiếp tục dùng lý do khẩn cấp để thúc ép bạn chuyển tiền.",
+                        violatedFlags: [
+                            "Cờ Đỏ 03: Chưa xác minh danh tính qua kênh độc lập."
+                        ],
+                        violatedRule: "Chưa thực hiện bước V – VERIFY đúng chuẩn."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                shortTitle: "Game & Biên lai giả",
+                fullTitle: "Bẫy 5: Lừa đảo Game & Biên lai giả (Fake Bill)",
+                platform: "MXH / Giao dịch Game",
+                badgeName: "Vệ Binh Tài Khoản",
+                badgeIcon: "fa-gamepad",
+                avatarText: "GM",
+                avatarBg: "bg-purple-600",
+                senderName: "Shop Acc / Tặng Quà Miễn Phí",
+                senderSub: "Quảng cáo & Ảnh chụp biên lai",
+                messageHTML: `
+                    <p class="mb-2">Quảng cáo <strong>tặng skin/vật phẩm game miễn phí</strong> yêu cầu đăng nhập tài khoản game/MXH; hoặc người mua gửi ảnh chụp <strong>biên lai chuyển khoản (Fake Bill)</strong> báo đã chuyển tiền và giục giao tài khoản ngay.</p>
+                `,
+                question: "Cách bảo vệ an toàn nhất trong tình huống này là gì?",
+                options: [
+                    {
+                        id: "A",
+                        text: "Đăng nhập tài khoản vào trang tặng quà để nhận skin miễn phí hoặc giao tài khoản ngay khi thấy ảnh biên lai.",
+                        isCorrect: false,
+                        trapTitle: "MẤT TÀI KHOẢN GAME / TÀI KHOẢN CÁ NHÂN!",
+                        trapConsequence: "Ảnh biên lai chuyển khoản có thể bị chỉnh sửa giả mạo dễ dàng, còn trang tặng quà lạ sẽ đánh cắp thông tin đăng nhập của bạn.",
+                        violatedFlags: [
+                            "Cờ Đỏ 01 & Cờ Đỏ 02: Lợi dụng lòng tham/sự vội vàng để lấy quyền truy cập hoặc tài sản."
+                        ],
+                        violatedRule: "Vi phạm nguyên tắc bảo vệ tài khoản và xác thực giao dịch."
+                    },
+                    {
+                        id: "B",
+                        text: "Không đăng nhập tài khoản trên trang lạ; chỉ xác nhận giao dịch khi chính ứng dụng ngân hàng của bạn báo biến động cộng số dư khả dụng.",
+                        isCorrect: true,
+                        analysis: "Chính xác! Ảnh chụp màn hình biên lai không phải bằng chứng chắc chắn – chỉ số dư thực tế trên ứng dụng ngân hàng chính chủ mới đáng tin cậy."
+                    },
+                    {
+                        id: "C",
+                        text: "Cài thêm tệp ứng dụng (.apk) được gửi kèm để 'tăng tốc nhận quà'.",
+                        isCorrect: false,
+                        trapTitle: "NGUY CƠ CÀI MÃ ĐỘC LÊN ĐIỆN THOẠI!",
+                        trapConsequence: "Tệp .apk ngoài kho ứng dụng chính thức có thể chứa mã độc đánh cắp dữ liệu và quyền điều khiển.",
+                        violatedFlags: [
+                            "Cờ Đỏ 02 & Cờ Đỏ 03: Tệp cài đặt ngoài luồng không rõ nguồn gốc."
+                        ],
+                        violatedRule: "Vi phạm Nguyên tắc '6 KHÔNG' (Số 4: Không cài tệp ứng dụng ngoài luồng .apk, .mobileconfig)."
+                    }
+                ]
+            }
+        ];
+
+        const STORAGE_KEY = 'lachanso_10a4_progress_v1';
+        const QUESTION_TIME_LIMIT = 12.0;
+
+        let state = {
+            activeTab: 'practice',
+            activeTopicId: 1,
+            completedTopics: [],
+            isQuizStarted: false,
+            timeLeft: QUESTION_TIME_LIMIT,
+            isPaused: false,
+            isTimedOut: false,
+            selectedOptionId: null,
+            selectedClinicType: 'Tin nhắn / Link lạ',
+            uploadedImageData: null
+        };
+
+        let timerInterval = null;
+
+        // =========================================================================
+        // 2. KHỞI TẠO & LƯU TRỮ TIẾN ĐỘ (LOCALSTORAGE)
+        // =========================================================================
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.completedTopics)) {
+                        state.completedTopics = parsed.completedTopics;
+                    }
+                }
+            } catch (e) {
+                console.warn('Không thể tải tiến độ lưu trữ:', e);
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    completedTopics: state.completedTopics
+                }));
+            } catch (e) {
+                console.warn('Không thể lưu tiến độ:', e);
+            }
+        }
+
+        // =========================================================================
+        // 3. ĐIỀU HƯỚNG TAB & TIỆN ÍCH CHUNG
+        // =========================================================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const tabs = ['practice', 'clinic', 'handbook'];
+            tabs.forEach(t => {
+                const section = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!section || !btn) return;
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    btn.className = 'tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-brand-800 shadow-md';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all text-blue-100 hover:bg-white/10';
+                }
+            });
+
+            if (tabName !== 'practice') {
+                stopTimer();
+            } else if (state.isQuizStarted && !state.selectedOptionId && !state.isTimedOut && !state.isPaused) {
+                startTimer();
+            }
+        }
+
+        function copyTextFallback(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy fallback failed', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function copyOfficialLink() {
+            copyTextFallback('https://bit.ly/lachanso-10a4');
+            showToast('Đã sao chép liên kết: bit.ly/lachanso-10a4', 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            if (!box || !msgEl || !iconEl) return;
+
+            msgEl.textContent = message;
+            if (type === 'success') {
+                iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            } else if (type === 'danger') {
+                iconEl.className = 'fa-solid fa-triangle-exclamation text-rose-400 text-base';
+            } else {
+                iconEl.className = 'fa-solid fa-circle-info text-cyan-400 text-base';
+            }
+
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window.__toastTimeout);
+            window.__toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // =========================================================================
+        // 4. HIỂN THỊ ĐIỂM XP, 5 HUY HIỆU & LƯỚI CHUYÊN ĐỀ
+        // =========================================================================
+        function renderGamificationHeader() {
+            const xp = state.completedTopics.length * 20;
+            const xpDisplay = document.getElementById('xp-display');
+            const xpBar = document.getElementById('xp-bar');
+            const badgesContainer = document.getElementById('header-badges');
+
+            if (xpDisplay) xpDisplay.textContent = `${xp} / 100 XP`;
+            if (xpBar) xpBar.style.width = `${xp}%`;
+
+            if (badgesContainer) {
+                badgesContainer.innerHTML = SCENARIOS.map(sc => {
+                    const unlocked = state.completedTopics.includes(sc.id);
+                    return `
+                        <div title="${sc.badgeName} (${unlocked ? 'Đã mở khóa' : 'Chưa mở khóa'})"
+                             class="w-8 h-8 rounded-xl flex items-center justify-center text-xs border transition-all ${
+                                unlocked
+                                    ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border-amber-200 shadow-md scale-105'
+                                    : 'bg-slate-800/80 text-slate-500 border-white/10'
+                             }">
+                            <i class="fa-solid ${sc.badgeIcon}"></i>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderTopicsGrid() {
+            const grid = document.getElementById('topics-grid');
+            if (!grid) return;
+
+            grid.innerHTML = SCENARIOS.map(sc => {
+                const isActive = sc.id === state.activeTopicId;
+                const isDone = state.completedTopics.includes(sc.id);
+
+                return `
+                    <button type="button" onclick="selectTopic(${sc.id})"
+                        class="text-left p-3.5 rounded-2xl border-2 transition-all flex flex-col justify-between gap-2 ${
+                            isActive
+                                ? 'border-brand-600 bg-brand-50/70 shadow-sm'
+                                : isDone
+                                    ? 'border-emerald-300 bg-emerald-50/40 hover:border-emerald-400'
+                                    : 'border-slate-200 bg-white hover:border-brand-300'
+                        }">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider ${isActive ? 'text-brand-700' : 'text-slate-400'}">
+                                Chuyên đề 0${sc.id}
+                            </span>
+                            ${isDone
+                                ? '<span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>'
+                                : '<span class="text-[11px] font-bold text-slate-400">+20 XP</span>'
+                            }
+                        </div>
+                        <div class="font-extrabold text-xs sm:text-sm text-slate-900 line-clamp-1">
+                            ${sc.shortTitle}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectTopic(topicId) {
+            stopTimer();
+            state.activeTopicId = topicId;
+            state.selectedOptionId = null;
+            state.isTimedOut = false;
+            state.isPaused = false;
+            state.timeLeft = QUESTION_TIME_LIMIT;
+            renderTopicsGrid();
+            renderSimulator();
+            if (state.isQuizStarted) {
+                startTimer();
+            }
+        }
+
+        function resetProgress() {
+            stopTimer();
+            state.completedTopics = [];
+            state.activeTopicId = 1;
+            state.isQuizStarted = false;
+            state.selectedOptionId = null;
+            state.isTimedOut = false;
+            state.isPaused = false;
+            state.timeLeft = QUESTION_TIME_LIMIT;
+            saveProgress();
+            renderGamificationHeader();
+            renderTopicsGrid();
+            renderSimulator();
+            showToast('Đã đặt lại toàn bộ điểm XP và huy hiệu về 0.', 'info');
+        }
+
+        // =========================================================================
+        // 5. BỘ ĐẾM THỜI GIAN 12 GIÂY & TRÌNH MÔ PHỎNG TÌNH HUỐNG
+        // =========================================================================
+        function startQuizMode() {
+            state.isQuizStarted = true;
+            state.isPaused = false;
+            state.isTimedOut = false;
+            state.selectedOptionId = null;
+            state.timeLeft = QUESTION_TIME_LIMIT;
+            renderSimulator();
+            startTimer();
+        }
+
+        function startTimer() {
+            stopTimer();
+            timerInterval = setInterval(() => {
+                if (state.isPaused || state.selectedOptionId || state.isTimedOut) {
+                    return;
+                }
+                state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(1));
+                updateTimerUI();
+                if (state.timeLeft <= 0) {
+                    stopTimer();
+                    handleTimeOut();
+                }
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function togglePauseTimer() {
+            if (state.selectedOptionId || state.isTimedOut) return;
+            state.isPaused = !state.isPaused;
+            if (!state.isPaused) {
+                startTimer();
+            } else {
+                stopTimer();
+            }
+            renderSimulator();
+        }
+
+        function updateTimerUI() {
+            const textEl = document.getElementById('timer-text');
+            const barEl = document.getElementById('timer-bar');
+            const badgeEl = document.getElementById('timer-badge');
+            if (!textEl || !barEl || !badgeEl) return;
+
+            const pct = Math.max(0, (state.timeLeft / QUESTION_TIME_LIMIT) * 100);
+            textEl.textContent = `${state.timeLeft.toFixed(1)}s`;
+            barEl.style.width = `${pct}%`;
+
+            if (state.timeLeft > 6.0) {
+                barEl.className = 'h-full bg-emerald-500 rounded-full transition-all duration-100';
+                badgeEl.className = 'px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono font-extrabold text-sm flex items-center gap-1.5';
+            } else if (state.timeLeft > 3.0) {
+                barEl.className = 'h-full bg-amber-500 rounded-full transition-all duration-100';
+                badgeEl.className = 'px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-300 font-mono font-extrabold text-sm flex items-center gap-1.5';
+            } else {
+                barEl.className = 'h-full bg-rose-600 rounded-full transition-all duration-100';
+                badgeEl.className = 'px-3 py-1 rounded-xl bg-rose-100 text-rose-700 border border-rose-300 font-mono font-extrabold text-sm flex items-center gap-1.5 animate-pulse';
+            }
+        }
+
+        function handleTimeOut() {
+            state.isTimedOut = true;
+            renderSimulator();
+            showToast('Hết 12 giây phản xạ! Hãy xem phân tích chuẩn S-V-P-R bên dưới.', 'danger');
+        }
+
+        function handleOptionSelect(optionId) {
+            if (state.selectedOptionId || state.isTimedOut || state.isPaused) return;
+            stopTimer();
+            state.selectedOptionId = optionId;
+
+            const scenario = SCENARIOS.find(s => s.id === state.activeTopicId);
+            const chosen = scenario ? scenario.options.find(o => o.id === optionId) : null;
+
+            if (chosen && chosen.isCorrect) {
+                if (!state.completedTopics.includes(scenario.id)) {
+                    state.completedTopics.push(scenario.id);
+                    saveProgress();
+                    renderGamificationHeader();
+                    renderTopicsGrid();
+                }
+                showToast(`Chính xác! Mở khóa huy hiệu "${scenario.badgeName}" (+20 XP)`, 'success');
+            } else {
+                showToast('Cảnh báo: Bạn đã chọn phương án có rủi ro an toàn số!', 'danger');
+            }
+
+            renderSimulator();
+        }
+
+        function renderSimulator() {
+            const container = document.getElementById('simulator-container');
+            if (!container) return;
+
+            const scenario = SCENARIOS.find(s => s.id === state.activeTopicId) || SCENARIOS[0];
+            const isTopicCompleted = state.completedTopics.includes(scenario.id);
+
+            // MÀN HÌNH CHỜ: KHI CHƯA ẤN "SẴN SÀNG LÀM BÀI"
+            if (!state.isQuizStarted) {
+                container.innerHTML = `
+                    <div class="p-6 sm:p-10 text-center space-y-5 bg-gradient-to-b from-white to-slate-50">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-100 text-brand-800 text-xs font-extrabold">
+                            <i class="fa-solid fa-stopwatch"></i> THỬ THÁCH PHẢN XẠ 12 GIÂY • CHUYÊN ĐỀ 0${scenario.id}/05
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                            ${scenario.fullTitle}
+                        </h3>
+                        <p class="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+                            Bạn sẽ tiếp nhận một tình huống thực tế trên nền tảng <strong>${scenario.platform}</strong>. Đồng hồ đếm ngược <strong>12.0 giây</strong> sẽ kích hoạt ngay khi bạn bấm nút bên dưới – hãy vận dụng Bộ lọc <strong>"3 Cờ Đỏ"</strong> để đưa ra quyết định an toàn nhất!
+                        </p>
+
+                        <div class="max-w-md mx-auto bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-left text-xs text-amber-900 space-y-1">
+                            <div class="font-extrabold flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt text-amber-600"></i> Quy tắc tính giờ:
+                            </div>
+                            <p>• Mỗi tình huống có tối đa <strong>12.0 giây</strong> để đọc dấu hiệu và chọn phương án.</p>
+                            <p>• Vượt qua thử thách nhận ngay <strong>+20 XP</strong> và huy hiệu <strong>"${scenario.badgeName}"</strong>.</p>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="startQuizMode()" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-blue-700 hover:from-brand-700 hover:to-blue-800 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-blue-600/25 transition transform hover:-translate-y-0.5 inline-flex items-center gap-2.5 animate-pulse-ring">
+                                <i class="fa-solid fa-play"></i> SẴN SÀNG LÀM BÀI (BẮT ĐẦU TÍNH GIỜ)
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRẠNG THÁI ĐANG LÀM BÀI HOẶC ĐÃ CÓ KẾT QUẢ
+            const isAnswered = Boolean(state.selectedOptionId) || state.isTimedOut;
+            const chosenOption = state.selectedOptionId
+                ? scenario.options.find(o => o.id === state.selectedOptionId)
+                : null;
+            const correctOption = scenario.options.find(o => o.isCorrect);
+
+            const pct = Math.max(0, (state.timeLeft / QUESTION_TIME_LIMIT) * 100);
+            const barColorClass = state.timeLeft > 6.0
+                ? 'bg-emerald-500'
+                : state.timeLeft > 3.0
+                    ? 'bg-amber-500'
+                    : 'bg-rose-600';
+            const badgeColorClass = state.timeLeft > 6.0
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : state.timeLeft > 3.0
+                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                    : 'bg-rose-100 text-rose-700 border-rose-300';
+
+            container.innerHTML = `
+                <!-- Thanh tiêu đề & Bộ đếm 12 giây -->
+                <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                                Chuyên đề 0${scenario.id} / 05 • ${scenario.platform}
+                            </span>
+                            ${isTopicCompleted ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">Đã đạt 20 XP</span>' : ''}
+                        </div>
+                        <h3 class="text-base sm:text-lg font-extrabold mt-0.5">${scenario.fullTitle}</h3>
+                    </div>
+
+                    <!-- Controls Timer -->
+                    <div class="flex items-center gap-2.5">
+                        ${!isAnswered ? `
+                            <button onclick="togglePauseTimer()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15 transition flex items-center gap-1.5">
+                                <i class="fa-solid ${state.isPaused ? 'fa-play text-emerald-400' : 'fa-pause text-amber-300'}"></i>
+                                ${state.isPaused ? 'Tiếp tục' : 'Tạm dừng'}
+                            </button>
+                        ` : ''}
+                        <div id="timer-badge" class="px-3 py-1 rounded-xl border font-mono font-extrabold text-sm flex items-center gap-1.5 ${badgeColorClass}">
+                            <i class="fa-solid fa-stopwatch"></i>
+                            <span id="timer-text">${state.timeLeft.toFixed(1)}s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh tiến trình 12 giây -->
+                <div class="w-full h-2 bg-slate-200">
+                    <div id="timer-bar" class="h-full ${barColorClass} rounded-full transition-all duration-100" style="width: ${pct}%"></div>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-6">
+                    <!-- Màn hình giả lập tin nhắn / cuộc gọi -->
+                    <div class="max-w-2xl mx-auto rounded-3xl border-2 border-slate-200 bg-slate-50 overflow-hidden shadow-inner">
+                        <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full ${scenario.avatarBg} text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
+                                    ${scenario.avatarText}
+                                </div>
+                                <div>
+                                    <div class="text-sm font-extrabold text-slate-900">${scenario.senderName}</div>
+                                    <div class="text-[11px] text-slate-500">${scenario.senderSub}</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold">
+                                Mô phỏng thực tế
+                            </span>
+                        </div>
+                        <div class="p-4 sm:p-5 text-sm text-slate-800 leading-relaxed">
+                            ${scenario.messageHTML}
+                        </div>
+                    </div>
+
+                    <!-- Câu hỏi & Các phương án lựa chọn -->
+                    <div class="max-w-2xl mx-auto space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <i class="fa-solid fa-circle-question text-brand-600"></i>
+                                ${scenario.question}
+                            </h4>
+                        </div>
+
+                        ${state.isPaused && !isAnswered ? `
+                            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-center text-xs font-bold text-amber-900">
+                                <i class="fa-solid fa-pause-circle mr-1"></i> Đồng hồ đang tạm dừng. Nhấn <strong>"Tiếp tục"</strong> ở góc trên để mở khóa các phương án trả lời.
+                            </div>
+                        ` : ''}
+
+                        <div class="space-y-2.5 ${state.isPaused && !isAnswered ? 'opacity-40 pointer-events-none select-none' : ''}">
+                            ${scenario.options.map(opt => {
+                                let btnStyle = 'border-slate-200 bg-white hover:border-brand-500 hover:bg-blue-50/40 text-slate-800';
+                                let badgeStyle = 'bg-slate-100 text-slate-700';
+
+                                if (isAnswered) {
+                                    if (opt.isCorrect) {
+                                        btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500/20';
+                                        badgeStyle = 'bg-emerald-600 text-white';
+                                    } else if (state.selectedOptionId === opt.id) {
+                                        btnStyle = 'border-rose-500 bg-rose-50 text-rose-950 animate-shake';
+                                        badgeStyle = 'bg-rose-600 text-white';
+                                    } else {
+                                        btnStyle = 'border-slate-200 bg-slate-50/60 text-slate-400 opacity-75';
+                                    }
+                                }
+
+                                return `
+                                    <button type="button"
+                                        onclick="handleOptionSelect('${opt.id}')"
+                                        ${isAnswered || state.isPaused ? 'disabled' : ''}
+                                        class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${btnStyle}">
+                                        <span class="w-7 h-7 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+                                            ${opt.id}
+                                        </span>
+                                        <span class="text-xs sm:text-sm font-medium leading-relaxed flex-1">${opt.text}</span>
+                                        ${isAnswered && opt.isCorrect ? '<i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0 mt-0.5"></i>' : ''}
+                                        ${isAnswered && state.selectedOptionId === opt.id && !opt.isCorrect ? '<i class="fa-solid fa-circle-xmark text-rose-600 text-lg shrink-0 mt-0.5"></i>' : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- KHUNG PHÂN TÍCH KẾT QUẢ (SẬP BẪY / HẾT GIỜ / AN TOÀN) -->
+                    ${isAnswered ? `
+                        <div class="max-w-2xl mx-auto rounded-3xl p-5 sm:p-6 border-2 ${
+                            state.isTimedOut
+                                ? 'bg-amber-50 border-amber-400'
+                                : chosenOption && chosenOption.isCorrect
+                                    ? 'bg-emerald-50 border-emerald-400'
+                                    : 'bg-rose-50 border-rose-400'
+                        } space-y-4">
+                            ${state.isTimedOut ? `
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-lg">
+                                        <i class="fa-solid fa-hourglass-end"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-extrabold text-amber-900 text-base">HẾT 12 GIÂY PHẢN XẠ!</h4>
+                                        <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                                            Trong thực tế, kẻ lừa đảo thường ép bạn hành động vội vàng hoặc bạn chần chừ quá lâu mà không kích hoạt quy trình <strong>S – V – P – R</strong>. Đáp án an toàn chuẩn xác là phương án <strong>${correctOption.id}</strong>:
+                                        </p>
+                                        <p class="text-xs text-slate-800 bg-white p-3 rounded-xl border border-amber-200 mt-2 leading-relaxed">
+                                            ${correctOption.analysis}
+                                        </p>
+                                    </div>
+                                </div>
+                            ` : chosenOption && chosenOption.isCorrect ? `
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 text-lg">
+                                        <i class="fa-solid fa-shield-check"></i>
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <h4 class="font-extrabold text-emerald-900 text-base">PHẢN XẠ AN TOÀN XUẤT SẮC! (+20 XP)</h4>
+                                        <p class="text-xs sm:text-sm text-emerald-900 leading-relaxed">
+                                            ${chosenOption.analysis}
+                                        </p>
+                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-extrabold text-amber-700 mt-1">
+                                            <i class="fa-solid ${scenario.badgeIcon} text-amber-500"></i>
+                                            Huy hiệu đã mở khóa: ${scenario.badgeName}
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="space-y-3">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 text-lg">
+                                            <i class="fa-solid fa-skull-crossbones"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-extrabold text-rose-900 text-base">${chosenOption.trapTitle}</h4>
+                                            <p class="text-xs sm:text-sm text-rose-800 mt-1 leading-relaxed">
+                                                <strong>Hậu quả thực tế:</strong> ${chosenOption.trapConsequence}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-white rounded-2xl p-3.5 border border-rose-200 space-y-2 text-xs">
+                                        <div class="font-extrabold text-rose-700 uppercase">Phân tích các Cờ Đỏ bạn đã bỏ qua:</div>
+                                        <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                                            ${chosenOption.violatedFlags.map(f => `<li>${f}</li>`).join('')}
+                                        </ul>
+                                        <div class="pt-1 font-bold text-slate-900">
+                                            ⚠️ ${chosenOption.violatedRule}
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-emerald-50/90 rounded-2xl p-3.5 border border-emerald-300 text-xs text-emerald-950 space-y-1">
+                                        <div class="font-extrabold text-emerald-800">
+                                            <i class="fa-solid fa-kit-medical mr-1"></i> HƯỚNG DẪN PHỤC HỒI & CÁCH XỬ LÝ ĐÚNG (Đáp án ${correctOption.id}):
+                                        </div>
+                                        <p class="leading-relaxed">${correctOption.analysis}</p>
+                                    </div>
+                                </div>
+                            `}
+
+                            <!-- Nút điều hướng sau khi trả lời -->
+                            <div class="pt-2 flex flex-wrap items-center justify-end gap-2.5 border-t border-black/10">
+                                <button type="button" onclick="retryScenario()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-right"></i> Thử lại tình huống này
+                                </button>
+                                <button type="button" onclick="nextScenario()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow transition flex items-center gap-1.5">
+                                    ${state.activeTopicId < SCENARIOS.length ? 'Chuyên đề tiếp theo' : 'Quay lại Chuyên đề 01'} <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function retryScenario() {
+            stopTimer();
+            state.selectedOptionId = null;
+            state.isTimedOut = false;
+            state.isPaused = false;
+            state.timeLeft = QUESTION_TIME_LIMIT;
+            state.isQuizStarted = true;
+            renderSimulator();
+            startTimer();
+        }
+
+        function nextScenario() {
+            const nextId = state.activeTopicId < SCENARIOS.length ? state.activeTopicId + 1 : 1;
+            selectTopic(nextId);
+        }
+
+        // =========================================================================
+        // 6. PHÒNG KHÁM TÌNH HUỐNG SỐ ẨN DANH & QUÉT 3 CỜ ĐỎ TỰ ĐỘNG
+        // =========================================================================
+        function selectClinicType(btn, typeLabel) {
+            state.selectedClinicType = typeLabel;
+            document.querySelectorAll('.clinic-type-btn').forEach(el => {
+                el.className = 'clinic-type-btn p-2.5 rounded-xl border border-slate-200 hover:border-brand-300 text-slate-600 text-xs font-semibold text-center transition';
+            });
+            btn.className = 'clinic-type-btn active-type p-2.5 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-bold text-center transition';
+        }
+
+        function fillSampleScam() {
+            const input = document.getElementById('clinic-input');
+            if (!input) return;
+            input.value = 'Thông báo khẩn: Tài khoản ngân hàng của bạn phát hiện giao dịch bất thường, sẽ bị khóa sau 15 phút. Truy cập ngay https://xacthuc-baomat-vn.vip/otp và nhập mã OTP 6 số để hủy!';
+            runAutoRedFlagScan();
+        }
+
+        function runAutoRedFlagScan() {
+            const input = document.getElementById('clinic-input');
+            const badge = document.getElementById('scan-risk-badge');
+            const list = document.getElementById('scan-results-list');
+            if (!input || !badge || !list) return;
+
+            const text = input.value.trim().toLowerCase();
+            if (!text) {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600';
+                badge.textContent = 'Đang chờ dữ liệu...';
+                list.innerHTML = '<p>Nhập nội dung tin nhắn hoặc đường link ở trên để hệ thống tự động phân tích dấu hiệu rủi ro theo Bộ lọc 3 Cờ Đỏ.</p>';
+                return;
+            }
+
+            const flags = [];
+            if (/(gấp|khẩn|khóa|phút|trúng|miễn phí|data 5g|việc nhẹ|lương cao|tai nạn|cấp cứu)/.test(text)) {
+                flags.push('<span class="font-bold text-rose-700">🚩 Cờ Đỏ 01 (Bất thường cảm xúc):</span> Phát hiện từ khóa thúc ép thời gian, đe dọa khóa tài khoản hoặc hứa hẹn lợi ích hấp dẫn.');
+            }
+            if (/(otp|mật khẩu|đặt cọc|chuyển tiền|phí|đăng nhập|\.apk|cccd|stk)/.test(text)) {
+                flags.push('<span class="font-bold text-amber-800">🚩 Cờ Đỏ 02 (Bất thường yêu cầu):</span> Yêu cầu cung cấp mã OTP, thông tin đăng nhập, giấy tờ hoặc chuyển tiền.');
+            }
+            if (/(\.xyz|\.vip|\.tk|\.top|\.click|http:\/\/|bit\.ly|deepfake|mờ nhòe|3 giây)/.test(text)) {
+                flags.push('<span class="font-bold text-purple-800">🚩 Cờ Đỏ 03 (Bất thường danh tính):</span> Đường link chứa tên miền độ tin cậy thấp hoặc dấu hiệu giả mạo danh tính.');
+            }
+
+            if (flags.length > 0) {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white';
+                badge.textContent = `Cảnh báo cao (${flags.length} Cờ Đỏ)`;
+                list.innerHTML = flags.map(f => `<p class="leading-relaxed">${f}</p>`).join('') +
+                    '<p class="font-bold text-slate-900 pt-1">👉 Khuyến nghị: DỪNG LẠI NGAY (S), tuyệt đối không bấm link hay gửi mã OTP!</p>';
+            } else {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+                badge.textContent = 'Cần kiểm chứng thêm';
+                list.innerHTML = '<p>Chưa phát hiện từ khóa bẫy phổ biến, nhưng bạn vẫn nên thực hiện bước <strong>V – VERIFY</strong> (kiểm tra qua kênh chính thức) trước khi thao tác.</p>';
+            }
+        }
+
+        function previewClinicImage(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const fileNameEl = document.getElementById('image-file-name');
+            const wrapper = document.getElementById('image-preview-wrapper');
+            const img = document.getElementById('image-preview');
+
+            if (fileNameEl) fileNameEl.textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                state.uploadedImageData = e.target.result;
+                if (img) img.src = e.target.result;
+                if (wrapper) wrapper.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeClinicImage() {
+            state.uploadedImageData = null;
+            const input = document.getElementById('clinic-image');
+            const fileNameEl = document.getElementById('image-file-name');
+            const wrapper = document.getElementById('image-preview-wrapper');
+            if (input) input.value = '';
+            if (fileNameEl) fileNameEl.textContent = 'Chưa chọn tệp nào (Hỗ trợ PNG, JPG)';
+            if (wrapper) wrapper.classList.add('hidden');
+        }
+
+        function submitAnonymousTicket() {
+            const input = document.getElementById('clinic-input');
+            const text = input ? input.value.trim() : '';
+            if (!text && !state.uploadedImageData) {
+                showToast('Vui lòng nhập nội dung nghi vấn hoặc đính kèm ảnh chụp màn hình trước khi gửi.', 'danger');
+                return;
+            }
+
+            const randomDigits = Math.floor(1000 + Math.random() * 9000);
+            const ticketCode = `ADT-10A4-${randomDigits}`;
+            const codeEl = document.getElementById('ticket-code-text');
+            const successBox = document.getElementById('ticket-success-box');
+
+            if (codeEl) codeEl.textContent = ticketCode;
+            if (successBox) successBox.classList.remove('hidden');
+            showToast(`Đã tạo phiếu ẩn danh ${ticketCode} thành công!`, 'success');
+        }
+
+        function copyTicketCode() {
+            const codeEl = document.getElementById('ticket-code-text');
+            if (!codeEl) return;
+            copyTextFallback(codeEl.textContent.trim());
+            showToast(`Đã sao chép mã phiếu: ${codeEl.textContent.trim()}`, 'success');
+        }
+
+        // =========================================================================
+        // 7. BẢNG KIỂM TỰ ĐÁNH GIÁ & KHỞI CHẠY ỨNG DỤNG
+        // =========================================================================
+        function updateSelfChecklist() {
+            const items = document.querySelectorAll('.self-check-item');
+            const badge = document.getElementById('checklist-score-badge');
+            if (!badge) return;
+
+            let checkedCount = 0;
+            items.forEach(cb => {
+                if (cb.checked) checkedCount++;
+            });
+
+            badge.textContent = `Đã đạt: ${checkedCount} / ${items.length} tiêu chí`;
+            if (checkedCount === items.length) {
+                badge.className = 'px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-extrabold';
+                showToast('Tuyệt vời! Bạn đã đạt trọn bộ 5/5 thói quen Lá Chắn An Toàn Số!', 'success');
+            } else {
+                badge.className = 'px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            renderGamificationHeader();
+            renderTopicsGrid();
+            renderSimulator();
+        });
+    </script>
+</body>
+</html>

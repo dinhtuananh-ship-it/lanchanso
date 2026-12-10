@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  ADVISOR
+}
+enum TicketStatus {
+  PENDING
+  IN_PROGRESS
+  ANSWERED
+  CLOSED
+}
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model AdminUser {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  name String
+  role AdminRole @default(ADVISOR)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages TicketMessage[]
+  auditLogs AuditLog[]
+}
+
+model Learner {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  passwordHash String
+  active Boolean @default(true)
+  sessionTokenHash String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions PracticeSession[]
+}
+
+model Topic {
+  id String @id @default(cuid())
+  slug String @unique
+  title String
+  description String
+  badgeName String
+  sortOrder Int @default(0)
+  published Boolean @default(false)
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  scenarios Scenario[]
+}
+
+model Scenario {
+  id String @id @default(cuid())
+  topicId String
+  topic Topic @relation(fields: [topicId], references: [id])
+  slug String @unique
+  title String
+  platform String
+  senderName String
+  context String @db.Text
+  question String
+  explanation String @db.Text
+  redFlags String[]
+  lesson String @db.Text
+  xp Int @default(20)
+  published Boolean @default(false)
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  options ScenarioOption[]
+  nodes ScenarioNode[]
+  answers PracticeAnswer[]
+}
+
+model ScenarioNode {
+  id String @id @default(cuid())
+  scenarioId String
+  scenario Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  key String
+  content String @db.Text
+  terminal Boolean @default(false)
+  options ScenarioNodeOption[]
+  @@unique([scenarioId, key])
+}
+
+model ScenarioNodeOption {
+  id String @id @default(cuid())
+  nodeId String
+  node ScenarioNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  text String
+  nextKey String?
+  correct Boolean @default(false)
+  feedback String @db.Text
+}
+
+model ScenarioOption {
+  id String @id @default(cuid())
+  scenarioId String
+  scenario Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  label String
+  text String @db.Text
+  correct Boolean @default(false)
+  feedback String @db.Text
+  consequence String? @db.Text
+  sortOrder Int @default(0)
+  answers PracticeAnswer[]
+}
+
+model PracticeSession {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  learnerId String?
+  learner Learner? @relation(fields: [learnerId], references: [id], onDelete: SetNull)
+  startedAt DateTime @default(now())
+  completedAt DateTime?
+  answers PracticeAnswer[]
+}
+
+model PracticeAnswer {
+  id String @id @default(cuid())
+  sessionId String
+  session PracticeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  scenarioId String
+  scenario Scenario @relation(fields: [scenarioId], references: [id])
+  optionId String
+  option ScenarioOption @relation(fields: [optionId], references: [id])
+  correct Boolean
+  createdAt DateTime @default(now())
+  @@unique([sessionId, scenarioId])
+}
+
+model AnonymousTicket {
+  id String @id @default(cuid())
+  accessHash String @unique
+  category String
+  title String
+  content String @db.Text
+  suspectUrl String?
+  urgency String?
+  status TicketStatus @default(PENDING)
+  risk RiskLevel @default(LOW)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages TicketMessage[]
+  history TicketStatusHistory[]
+  attachments TicketAttachment[]
+  @@index([status, createdAt])
+}
+
+model TicketMessage {
+  id String @id @default(cuid())
+  ticketId String
+  ticket AnonymousTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  adminId String?
+  admin AdminUser? @relation(fields: [adminId], references: [id])
+  body String @db.Text
+  internal Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+
+model TicketStatusHistory {
+  id String @id @default(cuid())
+  ticketId String
+  ticket AnonymousTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  fromStatus TicketStatus?
+  toStatus TicketStatus
+  createdAt DateTime @default(now())
+}
+
+model TicketAttachment {
+  id String @id @default(cuid())
+  ticketId String
+  ticket AnonymousTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  fileName String
+  mimeType String
+  storageKey String
+  data Bytes
+  createdAt DateTime @default(now())
+}
+
+model HandbookContent {
+  id String @id @default(cuid())
+  slug String @unique
+  title String
+  body String @db.Text
+  published Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Alert {
+  id String @id @default(cuid())
+  title String
+  body String @db.Text
+  published Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  adminId String
+  admin AdminUser @relation(fields: [adminId], references: [id])
+  action String
+  entity String
+  entityId String
+  createdAt DateTime @default(now())
+}
+
+model AnalyticsEvent {
+  id String @id @default(cuid())
+  type String
+  entityId String?
+  createdAt DateTime @default(now())
+  @@index([type, createdAt])
+}
