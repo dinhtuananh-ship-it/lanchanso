@@ -6,7 +6,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { currentLearner } from "@/lib/learner-auth";
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return fail("Nguồn yêu cầu không hợp lệ", 403);
-  if (!(await currentLearner(request))) return fail("Vui lòng đăng nhập để dùng Phòng khám", 401);
+  const learner = await currentLearner(request);
+  if (!learner) return fail("Vui lòng đăng nhập để dùng Phòng khám", 401);
   if (!limit(request, "ticket", 5, 60 * 60 * 1000)) return fail("Bạn đã gửi quá nhiều phiếu. Hãy thử lại sau.", 429);
   if (Number(request.headers.get("content-length") || 0) > 3_000_000) return fail("Yêu cầu quá lớn", 413);
   let raw: unknown;
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
   }
   const code = `ADT-${randomToken()}`;
   await db.$transaction(async (tx) => {
-    const ticket = await tx.anonymousTicket.create({ data: { accessHash: hashToken(code), category, title, content, suspectUrl, urgency, risk: urgency } });
+    const ticket = await tx.anonymousTicket.create({ data: { learnerId: learner.id, accessHash: hashToken(code), category, title, content, suspectUrl, urgency, risk: urgency } });
     if (imageData) await tx.ticketAttachment.create({ data: { ticketId: ticket.id, fileName: "anh-dinh-kem", mimeType, storageKey: randomToken(), data: new Uint8Array(imageData) } });
     await tx.ticketStatusHistory.create({ data: { ticketId: ticket.id, toStatus: "PENDING" } });
     await tx.analyticsEvent.create({ data: { type: "TICKET_CREATED" } });

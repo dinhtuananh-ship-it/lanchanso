@@ -25,7 +25,7 @@ export default function LearnerLoginPage() {
 
       if (response.ok) {
         const next = new URLSearchParams(window.location.search).get("next");
-        const destination = next && /^\/(training|clinic|scan|handbook|sos)(\/|\?|$)/.test(next) ? next : "/";
+        const destination = next && /^\/(training|clinic|mailbox|scan|handbook|sos)(\/|\?|$)/.test(next) ? next : "/";
         window.location.assign(destination);
         return;
       }

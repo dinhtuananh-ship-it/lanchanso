@@ -48,6 +48,7 @@ model Learner {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   sessions PracticeSession[]
+  tickets AnonymousTicket[]
 }
 
 model Topic {
@@ -146,6 +147,8 @@ model PracticeAnswer {
 
 model AnonymousTicket {
   id String @id @default(cuid())
+  learnerId String?
+  learner Learner? @relation(fields: [learnerId], references: [id], onDelete: SetNull)
   accessHash String @unique
   category String
   title String
@@ -160,6 +163,7 @@ model AnonymousTicket {
   history TicketStatusHistory[]
   attachments TicketAttachment[]
   @@index([status, createdAt])
+  @@index([learnerId, createdAt])
 }
 
 model TicketMessage {
