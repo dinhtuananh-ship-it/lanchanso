@@ -90,6 +90,62 @@ textarea.input { min-height:130px; resize:vertical; }
 .guide-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:25px; }
 .guide-source-note { margin-top:28px; color:#64748b; font-size:13px; line-height:1.6; }
 .guide-source-note a { color:#2563eb; font-weight:800; text-decoration:underline; }
+.handbook-hero { background:radial-gradient(circle at 82% 22%,#1d4ed8,#0f172a 62%); padding:68px 0 72px; }
+.handbook-hero .eyebrow { color:#67e8f9; }
+.handbook-hero h1 { max-width:780px; }
+.handbook-hero p { font-size:18px; line-height:1.7; margin-bottom:24px; }
+.handbook-layout { display:grid; grid-template-columns:225px minmax(0,1fr); gap:44px; align-items:start; }
+.handbook-sidebar-inner { position:sticky; top:100px; padding:20px; background:white; border:1px solid #e2e8f0; border-radius:20px; }
+.handbook-sidebar strong { display:block; margin-bottom:12px; color:#0f172a; }
+.handbook-sidebar nav { display:grid; gap:3px; }
+.handbook-sidebar nav a { display:flex; align-items:center; gap:10px; padding:10px 8px; border-radius:10px; color:#475569; font-size:14px; font-weight:700; }
+.handbook-sidebar nav a:hover,.handbook-sidebar nav a:focus-visible { background:#eff6ff; color:#1d4ed8; }
+.handbook-sidebar nav span { color:#2563eb; font-size:12px; }
+.handbook-sidebar-help { display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding:13px 10px 0; border-top:1px solid #e2e8f0; color:#dc2626; font-weight:800; font-size:13px; }
+.handbook-content { min-width:0; }
+.handbook-intro { padding:28px; background:#eff6ff; border-color:#bfdbfe; }
+.handbook-intro h2 { font-size:clamp(1.5rem,3vw,2.1rem); margin:15px 0 10px; }
+.handbook-intro p { line-height:1.75; margin:0; color:#475569; }
+.handbook-section { padding-top:64px; scroll-margin-top:94px; }
+.handbook-section-heading { display:flex; align-items:flex-start; gap:16px; }
+.handbook-section-heading h2 { font-size:clamp(1.6rem,3.2vw,2.25rem); margin:8px 0 0; }
+.handbook-section-icon { flex:none; display:grid; place-items:center; width:48px; height:48px; border-radius:15px; background:#dbeafe; color:#1d4ed8; }
+.handbook-section-icon.amber { background:#fef3c7; color:#b45309; }
+.handbook-section-icon.red { background:#fee2e2; color:#dc2626; }
+.handbook-section-icon.green { background:#dcfce7; color:#15803d; }
+.handbook-lead { color:#475569; line-height:1.75; margin:17px 0 22px; }
+.handbook-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:23px 0; }
+.handbook-info-card { padding:22px; box-shadow:none; }
+.handbook-info-card h3 { font-size:17px; margin:0 0 10px; }
+.handbook-info-card p { color:#475569; line-height:1.7; font-size:14px; margin:0; }
+.handbook-card-number { display:inline-flex; margin-bottom:15px; color:#d97706; font-weight:800; }
+.handbook-tip { border-left:4px solid #06b6d4; border-radius:0 12px 12px 0; background:#ecfeff; padding:16px 20px; color:#164e63; line-height:1.7; margin:22px 0; }
+.handbook-response { display:grid; gap:12px; padding:0; margin:25px 0; list-style:none; }
+.handbook-response li { display:flex; gap:18px; padding:20px 22px; border:1px solid #e2e8f0; border-radius:16px; background:white; }
+.handbook-response li>span { flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:#dbeafe; color:#1d4ed8; font-weight:800; }
+.handbook-response h3 { font-size:17px; margin:2px 0 8px; }
+.handbook-response p { margin:0; color:#475569; line-height:1.7; font-size:14px; }
+.handbook-subtitle { margin:26px 0 16px; }
+.handbook-rule-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.handbook-rule { padding:20px; box-shadow:none; }
+.handbook-rule>span { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; color:white; background:#2563eb; font-weight:800; }
+.handbook-rule h3 { font-size:16px; margin:15px 0 8px; }
+.handbook-rule p { color:#475569; font-size:14px; line-height:1.65; margin:0; }
+.handbook-donts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; padding:0; margin:0; list-style:none; counter-reset:handbook-dont; }
+.handbook-donts li { counter-increment:handbook-dont; display:flex; gap:12px; padding:15px; border:1px solid #fee2e2; border-radius:13px; background:#fffafa; line-height:1.6; font-size:14px; }
+.handbook-donts li::before { content:counter(handbook-dont,decimal-leading-zero); color:#dc2626; font-weight:800; }
+.handbook-checklist { padding:24px; margin-top:20px; }
+.handbook-checklist label { display:flex; align-items:flex-start; gap:12px; padding:11px 0; line-height:1.5; cursor:pointer; }
+.handbook-checklist input { accent-color:#2563eb; width:17px; height:17px; margin-top:3px; }
+.handbook-checklist .progress { margin-top:15px; }
+.handbook-checklist p { margin-bottom:0; font-size:13px; }
+.handbook-help { display:flex; gap:24px; align-items:center; justify-content:space-between; margin-top:64px; padding:30px; border-radius:22px; color:white; background:linear-gradient(120deg,#0f172a,#1e40af); scroll-margin-top:100px; }
+.handbook-help h2 { color:white; font-size:clamp(1.55rem,3vw,2.1rem); margin:12px 0; }
+.handbook-help p { max-width:500px; color:#cbd5e1; line-height:1.7; margin:0; }
+.handbook-help .eyebrow { color:#67e8f9; }
+.handbook-help-actions { display:flex; flex:none; gap:8px; }
+@media(max-width:900px){.handbook-layout{grid-template-columns:1fr;gap:28px}.handbook-sidebar-inner{position:static}.handbook-sidebar nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.handbook-hero{padding:42px 0}.handbook-hero p{font-size:15px}.handbook-layout{padding-top:24px}.handbook-sidebar-inner{padding:16px}.handbook-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}.handbook-section{padding-top:46px}.handbook-section-heading{gap:12px}.handbook-section-icon{width:40px;height:40px}.handbook-card-grid,.handbook-rule-grid,.handbook-donts{grid-template-columns:1fr}.handbook-intro,.handbook-checklist{padding:20px}.handbook-info-card{padding:18px}.handbook-response li{padding:16px;gap:12px}.handbook-help{margin-top:46px;padding:22px;display:block}.handbook-help-actions{margin-top:20px;flex-wrap:wrap}.handbook-help-actions .btn{flex:1}}
 .notebook-dropdown { position:relative; }
 .notebook-dropdown summary { cursor:pointer; list-style:none; color:#475569; }
 .notebook-dropdown summary::-webkit-details-marker { display:none; }
