@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, CircleHelp, Fingerprint, Gamepad2, KeyRound, ScanSearch, ShieldCheck, Siren, Smartphone, Wallet } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, BookOpen, CircleHelp, Fingerprint, Gamepad2, KeyRound, ScanSearch, Siren, Smartphone, Wallet } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -51,7 +52,7 @@ export default function Home() {
         </div>
         <div className="stat-strip"><div><strong>05</strong>nhóm kỹ năng</div><div><strong>03</strong>nguyên tắc vàng</div><div><strong>06</strong>điều không làm</div></div>
       </div>
-      <div className="hero-art" aria-hidden="true"><div className="art-ring"><div className="art-shield"><ShieldCheck size={108} strokeWidth={1.4} /></div></div><div className="art-float one">✓ Dừng lại trước khi bấm</div><div className="art-float two">🔒 Xác minh trước khi tin</div></div>
+      <div className="hero-art"><Image className="hero-illustration" src="/images/hero-students-online-safety.webp" alt="Hai học sinh cùng kiểm tra tin nhắn đáng ngờ trên điện thoại" width={1400} height={788} priority sizes="(max-width: 900px) 100vw, 46vw" /></div>
     </div></section>
 
     <section className="section" id="ky-nang"><div className="container">
@@ -60,7 +61,7 @@ export default function Home() {
     </div></section>
 
     <section className="section guide-soft"><div className="container">
-      <div className="section-head"><span className="eyebrow">DẤU HIỆU CẢNH BÁO</span><h2>Lừa đảo có thể đến từ đâu?</h2><p className="lead">Một cuộc gọi quen giọng hoặc trang web có khóa bảo mật vẫn cần được kiểm chứng. Hãy xem cả người gửi, nội dung yêu cầu và đường dẫn.</p></div>
+      <div className="guide-feature"><div className="section-head"><span className="eyebrow">DẤU HIỆU CẢNH BÁO</span><h2>Lừa đảo có thể đến từ đâu?</h2><p className="lead">Một cuộc gọi quen giọng hoặc trang web có khóa bảo mật vẫn cần được kiểm chứng. Hãy xem cả người gửi, nội dung yêu cầu và đường dẫn.</p></div><Image src="/images/spot-scam-signs.webp" alt="Học sinh đối chiếu tin nhắn đáng ngờ với trang web chính thức" width={1400} height={788} sizes="(max-width: 900px) 100vw, 45vw" /></div>
       <div className="grid grid-2">{warningSigns.map(({ icon: Icon, title, text }) => <article className="card card-pad guide-warning" key={title}><span className="topic-icon"><Icon /></span><div><h3>{title}</h3><p className="muted">{text}</p></div></article>)}</div>
     </div></section>
 

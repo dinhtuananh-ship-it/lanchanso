@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, BookOpen, CheckCircle2, CircleAlert, LockKeyhole, SearchCheck, ShieldCheck, Siren } from "lucide-react";
 import { PublicShell } from "@/components/public-shell";
 
@@ -92,7 +93,7 @@ export default function HandbookPage() {
       </aside>
 
       <div className="handbook-content">
-        <div className="handbook-intro card"><span className="pill">ĐỌC TRONG VÀI PHÚT</span><h2>Hãy bắt đầu bằng một câu hỏi</h2><p>Người liên hệ đang muốn bạn làm gì? Nếu họ yêu cầu bí mật, tiền hoặc một quyết định gấp, hãy dừng lại và kiểm tra qua kênh chính thức. Những mục dưới đây giúp bạn nhận biết từng dấu hiệu và chọn bước tiếp theo.</p></div>
+        <div className="handbook-intro card"><div className="handbook-intro-copy"><span className="pill">ĐỌC TRONG VÀI PHÚT</span><h2>Hãy bắt đầu bằng một câu hỏi</h2><p>Người liên hệ đang muốn bạn làm gì? Nếu họ yêu cầu bí mật, tiền hoặc một quyết định gấp, hãy dừng lại và kiểm tra qua kênh chính thức. Những mục dưới đây giúp bạn nhận biết từng dấu hiệu và chọn bước tiếp theo.</p></div><Image src="/images/handbook-verify-and-protect.webp" alt="Học sinh cùng người hướng dẫn kiểm tra tin nhắn và bảo vệ tài khoản" width={1400} height={717} sizes="(max-width: 900px) 100vw, 33vw" /></div>
 
         <section className="handbook-section" id="nhan-biet">
           <div className="handbook-section-heading"><span className="handbook-section-icon"><SearchCheck size={24} /></span><div><span className="eyebrow">01 · NHẬN BIẾT</span><h2>Lừa đảo trực tuyến thường xuất hiện thế nào?</h2></div></div>
