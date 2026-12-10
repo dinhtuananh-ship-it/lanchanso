@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { PublicShell } from "@/components/public-shell";
 
 const categories = ["Lộ mật khẩu / OTP", "Đã chuyển tiền", "Nghi thiết bị nhiễm mã độc", "Bị giả danh", "Bị đe dọa trực tuyến"];
-type Thread = { id: string; category: string; author: string; createdAt: string; messages: { id: string; sender: string; body: string; createdAt: string }[] };
+type Thread = { id: string; category: string; author: string; isOwn: boolean; createdAt: string; messages: { id: string; sender: string; body: string; createdAt: string }[] };
 
 export default function SosPage() {
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -29,7 +29,7 @@ export default function SosPage() {
   }, [refresh]);
 
   const feed = useMemo(() => threads.flatMap(thread => thread.messages.map(message => ({
-    ...message, threadId: thread.id, category: thread.category, author: thread.author,
+    ...message, threadId: thread.id, category: thread.category, author: thread.author, isOwn: thread.isOwn,
   }))).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()), [threads]);
   useEffect(() => { if (feedRef.current) feedRef.current.scrollTop = feedRef.current.scrollHeight; }, [feed.length]);
 
@@ -61,7 +61,7 @@ export default function SosPage() {
         <div className="sos-community-feed" aria-live="polite" ref={feedRef}>
           {error && <div className="notice bad">{error}</div>}
           {!error && feed.length === 0 && <div className="notice">Chưa có tin nhắn nào. Hãy đặt câu hỏi đầu tiên.</div>}
-          {feed.map(item => <div key={item.id} className={`sos-community-message ${item.sender === "ADMIN" ? "is-admin" : ""} ${item.threadId === newId ? "is-new" : ""}`}>
+          {feed.map(item => <div key={item.id} className={`sos-community-message ${item.sender !== "ADMIN" && item.isOwn ? "is-own" : ""} ${item.threadId === newId ? "is-new" : ""}`}>
             <div className="sos-community-meta"><strong>{item.sender === "ADMIN" ? `Admin trả lời ${item.author}` : item.author}</strong><time>{new Date(item.createdAt).toLocaleString("vi-VN")}</time></div>
             {item.sender !== "ADMIN" && <small className="sos-community-category">{item.category}</small>}
             <p>{item.body}</p>

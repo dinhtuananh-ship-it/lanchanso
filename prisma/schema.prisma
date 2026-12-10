@@ -170,7 +170,7 @@ model AnonymousTicket {
 model SosChat {
   id String @id @default(cuid())
   category String
-  guestTokenHash String @unique
+  guestTokenHash String
   guestName String?
   isPublic Boolean @default(false)
   learnerId String?
@@ -181,6 +181,7 @@ model SosChat {
   messages SosMessage[]
   @@index([updatedAt])
   @@index([isPublic, updatedAt])
+  @@index([guestTokenHash])
 }
 
 model SosMessage {
