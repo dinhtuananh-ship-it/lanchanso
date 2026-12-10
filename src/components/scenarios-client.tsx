@@ -11,8 +11,8 @@ type Scenario = {
   lesson: string; xp: number; published: boolean; topicId: string;
   topic: { title: string }; options: Option[];
 };
-type Form = { topicId: string; question: string; explanation: string; xp: number; published: boolean; options: Option[] };
-const emptyForm = (): Form => ({ topicId: "", question: "", explanation: "", xp: 20, published: true, options: ["A", "B", "C", "D"].map((label) => ({ label, text: "", correct: false, feedback: "" })) });
+type Form = { topicId: string; title: string; platform: string; senderName: string; context: string; question: string; explanation: string; xp: number; published: boolean; options: Option[] };
+const emptyForm = (): Form => ({ topicId: "", title: "", platform: "Messenger", senderName: "", context: "", question: "", explanation: "", xp: 20, published: true, options: ["A", "B", "C", "D"].map((label) => ({ label, text: "", correct: false, feedback: "" })) });
 
 export function ScenariosClient() {
   const [items, setItems] = useState<Scenario[] | null>(null);
@@ -33,7 +33,7 @@ export function ScenariosClient() {
   }
   function edit(scenario: Scenario) {
     setEditing(scenario);
-    setForm({ topicId: scenario.topicId, question: scenario.question, explanation: scenario.explanation, xp: scenario.xp, published: scenario.published, options: scenario.options.map((option) => ({ ...option, feedback: option.feedback ?? "" })) });
+    setForm({ topicId: scenario.topicId, title: scenario.title, platform: scenario.platform, senderName: scenario.senderName, context: scenario.context, question: scenario.question, explanation: scenario.explanation, xp: scenario.xp, published: scenario.published, options: scenario.options.map((option) => ({ ...option, feedback: option.feedback ?? "" })) });
     setShow(true);
   }
   function changeOption(index: number, text: string) {
@@ -45,9 +45,10 @@ export function ScenariosClient() {
     const payload = {
       ...form, options,
       slug: editing?.slug ?? `cau-hoi-${crypto.randomUUID().slice(0, 8)}`,
-      title: form.question.slice(0, 160), platform: editing?.platform ?? "Tình huống học đường",
-      senderName: editing?.senderName ?? "Mô phỏng giáo dục",
-      context: editing?.context ?? form.question,
+      title: (form.title.trim() || form.question).slice(0, 160),
+      platform: form.platform.trim() || "Tình huống học đường",
+      senderName: form.senderName.trim() || "Mô phỏng giáo dục",
+      context: form.context.trim() || form.question,
       question: form.question,
       redFlags: editing?.redFlags?.length ? editing.redFlags : ["Kiểm chứng yêu cầu và danh tính người gửi."],
       lesson: editing?.lesson ?? "S – V – P – R: Dừng lại, kiểm chứng, bảo vệ, báo cáo.",
@@ -76,6 +77,14 @@ export function ScenariosClient() {
           </select>
         </label>
         <label className="field">Câu hỏi<textarea className="input" value={form.question} onChange={(event) => setForm({ ...form, question: event.target.value })} required minLength={5} maxLength={500} placeholder="Nhập câu hỏi hoặc tình huống ngắn"/></label>
+        <details className="notice" style={{ marginBottom: 20 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 800 }}>Mô phỏng tin nhắn (Messenger)</summary>
+          <p className="muted">Nội dung này xuất hiện phía trên câu hỏi trên website. Nếu để trống, hệ thống dùng câu hỏi làm nội dung mô phỏng.</p>
+          <label className="field">Tiêu đề tình huống<input className="input" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} maxLength={160} placeholder="Ví dụ: Bẫy 2: Nhờ nhận hộ mã OTP"/></label>
+          <label className="field">Nền tảng<input className="input" value={form.platform} onChange={(event) => setForm({ ...form, platform: event.target.value })} maxLength={100} placeholder="Ví dụ: Messenger"/></label>
+          <label className="field">Tên người gửi<input className="input" value={form.senderName} onChange={(event) => setForm({ ...form, senderName: event.target.value })} maxLength={100} placeholder="Ví dụ: Minh Hoàng (10A4)"/></label>
+          <label className="field">Nội dung tin nhắn<textarea className="input" value={form.context} onChange={(event) => setForm({ ...form, context: event.target.value })} maxLength={5000} placeholder="Nhập tin nhắn mà học sinh sẽ đọc trước khi trả lời"/></label>
+        </details>
         <h3>Đáp án A, B, C, D</h3>
         <div className="grid grid-2">{form.options.map((option, index) => <label className="field" key={option.label}>
           <span>Đáp án {option.label} <input type="radio" name="correct-answer" aria-label={`Đáp án ${option.label} là đúng`} checked={option.correct} onChange={() => setForm({ ...form, options: form.options.map((item, i) => ({ ...item, correct: i === index })) })}/>{option.correct && <strong style={{ color: "#059669" }}> Đáp án đúng</strong>}</span>

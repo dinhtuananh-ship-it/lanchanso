@@ -19,7 +19,7 @@ export const topicSchema = z.object({
 export const scenarioSchema = z.object({
   topicId: z.string().min(1), slug: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(3).max(160), platform: z.string().min(2).max(100),
-  senderName: z.string().min(2).max(100), context: z.string().min(10).max(5000),
+  senderName: z.string().min(2).max(100), context: z.string().min(5).max(5000),
   question: z.string().min(5).max(500), explanation: z.string().min(10).max(3000),
   redFlags: z.array(z.string().min(3)).min(1), lesson: z.string().min(3).max(1000),
   xp: z.number().int().min(0).max(100), published: z.boolean().default(false),
