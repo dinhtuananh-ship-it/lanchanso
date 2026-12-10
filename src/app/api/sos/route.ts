@@ -4,9 +4,10 @@ import { containsSensitive } from "@/lib/sensitive";
 import { fail, hashToken, limit, randomToken, sameOrigin } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { randomInt } from "node:crypto";
 
 const categories = ["Lộ mật khẩu / OTP", "Đã chuyển tiền", "Nghi thiết bị nhiễm mã độc", "Bị giả danh", "Bị đe dọa trực tuyến"];
-const schema = z.object({ category: z.string(), guestName: z.string().trim().min(2).max(50), body: z.string().trim().min(5).max(2000) });
+const schema = z.object({ category: z.string(), body: z.string().trim().min(5).max(2000) });
 
 export async function GET() {
   const chats = await db.sosChat.findMany({
@@ -30,8 +31,9 @@ export async function POST(request: NextRequest) {
   if (containsSensitive(parsed.data.body)) return fail("Không gửi mật khẩu, OTP hoặc thông tin nhạy cảm vào khu hỏi đáp");
   const learner = await currentLearner(request);
   const token = randomToken();
+  const author = learner?.name ?? `Khách ${randomInt(1000, 10000)}`;
   const chat = await db.sosChat.create({ data: {
-    category: parsed.data.category, guestTokenHash: hashToken(token), guestName: parsed.data.guestName,
+    category: parsed.data.category, guestTokenHash: hashToken(token), guestName: author,
     learnerId: learner?.id, isPublic: true,
     messages: { create: { sender: "GUEST", body: parsed.data.body } },
   } });
