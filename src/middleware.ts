@@ -11,4 +11,4 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/training/:path*", "/clinic/:path*", "/scan", "/handbook", "/sos"] };
+export const config = { matcher: ["/training/:path*", "/clinic/:path*", "/scan", "/sos"] };
