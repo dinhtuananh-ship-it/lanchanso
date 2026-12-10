@@ -5,7 +5,8 @@ import { currentLearner } from "@/lib/learner-auth";
 export async function GET(request: NextRequest) {
   const token = request.cookies.get("practice_token")?.value;
   const learner = await currentLearner(request);
-  const session = token ? await db.practiceSession.findUnique({ where: { tokenHash: hashToken(token) }, include: { answers: { where: { correct: true }, select: { scenarioId: true } } } }) : null;
+  if (!learner) return NextResponse.json({ error: "Vui lòng đăng nhập để luyện tập" }, { status: 401 });
+  const session = token ? await db.practiceSession.findUnique({ where: { tokenHash: hashToken(token), learnerId: learner.id }, include: { answers: { where: { correct: true }, select: { scenarioId: true } } } }) : null;
   const learnerAnswers = learner ? await db.practiceAnswer.findMany({ where: { correct: true, session: { learnerId: learner.id } }, select: { scenarioId: true } }) : [];
   const topics = await db.topic.findMany({ where: { published: true, deletedAt: null }, include: { scenarios: { where: { published: true, deletedAt: null }, select: { id: true } } } });
   const answered = new Set([...(session?.answers.map((answer) => answer.scenarioId) ?? []), ...learnerAnswers.map((answer) => answer.scenarioId)]);

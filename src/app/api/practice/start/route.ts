@@ -6,6 +6,7 @@ export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return fail("Nguồn yêu cầu không hợp lệ", 403);
   const old = request.cookies.get("practice_token")?.value;
   const learner = await currentLearner(request);
+  if (!learner) return fail("Vui lòng đăng nhập để luyện tập", 401);
   if (old) {
     const existing = await db.practiceSession.findUnique({ where: { tokenHash: hashToken(old) } });
     if (existing) {

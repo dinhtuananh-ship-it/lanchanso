@@ -2,13 +2,17 @@ import { db } from "@/lib/db";
 import { fail, hashToken, sameOrigin } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { currentLearner } from "@/lib/learner-auth";
 const schema = z.object({ scenarioId: z.string(), optionId: z.string() });
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return fail("Nguồn yêu cầu không hợp lệ", 403);
+  const learner = await currentLearner(request);
+  if (!learner) return fail("Vui lòng đăng nhập để luyện tập", 401);
   const token = request.cookies.get("practice_token")?.value;
   if (!token) return fail("Hãy bắt đầu phiên luyện tập", 401);
   const session = await db.practiceSession.findUnique({ where: { tokenHash: hashToken(token) } });
   if (!session) return fail("Phiên luyện tập không hợp lệ", 401);
+  if (session.learnerId !== learner.id) return fail("Phiên luyện tập không thuộc tài khoản này", 403);
   if (session.learnerId) {
     const learner = await db.learner.findUnique({ where: { id: session.learnerId }, select: { active: true } });
     if (!learner?.active) return fail("Tài khoản học sinh đã bị khóa", 403);

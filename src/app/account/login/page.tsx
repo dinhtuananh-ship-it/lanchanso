@@ -24,7 +24,9 @@ export default function LearnerLoginPage() {
       const data = await response.json();
 
       if (response.ok) {
-        window.location.assign("/");
+        const next = new URLSearchParams(window.location.search).get("next");
+        const destination = next && /^\/(training|clinic|scan|handbook|sos)(\/|\?|$)/.test(next) ? next : "/";
+        window.location.assign(destination);
         return;
       }
       if (response.status !== 401) {
