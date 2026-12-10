@@ -55,6 +55,6 @@ export default function LearnerLoginPage() {
       <label className="field">Mật khẩu<input className="input" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
       <button className="btn btn-primary" disabled={busy}>{busy ? "Đang đăng nhập..." : "Đăng nhập"}</button>
     </form>
-    <p>Chưa có tài khoản? <Link href="/account/register">Đăng ký</Link></p>
+    <p>Chưa có tài khoản? <Link className="auth-switch-link" href="/account/register">Đăng ký</Link></p>
   </div></main></PublicShell>;
 }
