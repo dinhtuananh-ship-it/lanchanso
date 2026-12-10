@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { LearnerMenu } from "@/components/learner-menu";
 
-const links = [["Luyện tập", "/training"], ["Phòng khám", "/clinic"], ["Hòm thư", "/mailbox"], ["Cẩm nang", "/handbook"], ["Quét 3 Cờ Đỏ", "/scan"]] as const;
+const links = [["Luyện tập", "/training"], ["Phòng khám", "/clinic"], ["Hòm thư", "/mailbox"], ["Sổ tay", "/notebook"], ["Quét 3 Cờ Đỏ", "/scan"]] as const;
 
 export function SiteHeader() {
   return <header className="site-header">
