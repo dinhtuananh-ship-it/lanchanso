@@ -48,7 +48,7 @@ export default function LearnerLoginPage() {
 
   return <PublicShell><main className="container page" style={{ maxWidth: 520 }}><div className="card card-pad">
     <span className="eyebrow">TÀI KHOẢN</span>
-    <h1 style={{ fontSize: 36 }}>Đăng nhập</h1>
+    <h1 className="auth-heading">Đăng nhập</h1>
     <p className="muted">Admin sẽ vào trang quản lý; học sinh sẽ vào trang chính.</p>
     <form onSubmit={submit}>
       <label className="field">Email<input className="input" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>

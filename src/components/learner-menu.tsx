@@ -26,12 +26,12 @@ export function LearnerMenu() {
 
   if (!loaded) return <span aria-hidden="true" style={{ width: 84 }} />;
   if (learner) {
-    return <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-      <span>{learner.name}</span>
+    return <span className="account-actions">
+      <span className="account-name">{learner.name}</span>
       <button type="button" className="btn btn-outline" onClick={logout} style={{ padding: "8px 10px" }}>Thoát</button>
     </span>;
   }
-  return <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+  return <span className="account-actions">
     <Link href="/account/register" className="btn btn-outline" style={{ padding: "8px 10px" }}>Đăng ký</Link>
     <Link href="/account/login" className="btn btn-primary" style={{ padding: "8px 10px" }}>Đăng nhập</Link>
   </span>;
