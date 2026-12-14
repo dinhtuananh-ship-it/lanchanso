@@ -26,9 +26,18 @@ export function SosInbox() {
     }
   }, []);
   useEffect(() => {
-    refresh().catch(() => {});
-    const timer = setInterval(() => { refresh().catch(() => {}); if (activeId) open(activeId).catch(() => {}); }, 3000);
-    return () => clearInterval(timer);
+    let inFlight = false;
+    async function poll() {
+      if (document.visibilityState !== "visible" || inFlight) return;
+      inFlight = true;
+      try { await Promise.all([refresh(), activeId ? open(activeId) : Promise.resolve()]); }
+      catch { /* Keep the last successful chat while the connection recovers. */ }
+      finally { inFlight = false; }
+    }
+    void poll();
+    const timer = window.setInterval(() => void poll(), 3000);
+    document.addEventListener("visibilitychange", poll);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", poll); };
   }, [activeId, open, refresh]);
 
   async function send(event: React.FormEvent) {

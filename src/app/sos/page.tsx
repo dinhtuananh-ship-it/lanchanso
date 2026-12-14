@@ -23,9 +23,19 @@ export default function SosPage() {
     setError("");
   }, []);
   useEffect(() => {
-    refresh().catch(error => setError(error.message));
-    const timer = setInterval(() => refresh().catch(() => {}), 3000);
-    return () => clearInterval(timer);
+    let inFlight = false;
+    let firstLoad = true;
+    async function poll() {
+      if (document.visibilityState !== "visible" || inFlight) return;
+      inFlight = true;
+      try { await refresh(); }
+      catch (cause) { if (firstLoad) setError(cause instanceof Error ? cause.message : "Không tải được chat cộng đồng"); }
+      finally { firstLoad = false; inFlight = false; }
+    }
+    void poll();
+    const timer = window.setInterval(() => void poll(), 3000);
+    document.addEventListener("visibilitychange", poll);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", poll); };
   }, [refresh]);
 
   const feed = useMemo(() => threads.flatMap(thread => thread.messages.map(message => ({

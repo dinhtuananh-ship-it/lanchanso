@@ -203,6 +203,13 @@ textarea.input { min-height:130px; resize:vertical; }
 .kpi { padding:22px; }
 .kpi strong { display:block; font-size:32px; color:#0f172a; margin-top:8px; }
 .table-wrap { overflow:auto; }
+.admin-users-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:20px 0; }
+.admin-users-toolbar label { font-size:14px; font-weight:700; }
+.admin-users-toolbar .input { width:min(100%,340px); }
+.admin-users-toolbar .muted { margin-left:auto; font-size:14px; }
+.admin-users-pagination { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:20px; font-size:14px; font-weight:700; }
+.admin-users-pagination .btn { padding:9px 12px; }
+@media(max-width:640px){.admin-users-toolbar .input{width:100%}.admin-users-toolbar .muted{margin-left:0}.admin-users-pagination{justify-content:space-between;gap:6px}.admin-users-pagination .btn{font-size:12px}}
 table { width:100%; border-collapse:collapse; text-align:left; }
 th,td { padding:13px 14px; border-bottom:1px solid #e2e8f0; vertical-align:top; }
 th { color:#64748b; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
