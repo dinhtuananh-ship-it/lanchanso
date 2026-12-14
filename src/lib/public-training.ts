@@ -30,3 +30,15 @@ export const getPublishedScenario = unstable_cache(
   ["published-scenario-detail-v1"],
   { tags: [TRAINING_CONTENT_TAG], revalidate: 60 },
 );
+
+// Server-only scoring data. Never return this result from the public scenario API.
+export const getScoringScenario = unstable_cache(
+  (id: string) => db.scenario.findFirst({
+    where: { id, published: true, deletedAt: null },
+    select: { id: true, topicId: true, xp: true, explanation: true, redFlags: true, lesson: true,
+      options: { select: { id: true, label: true, correct: true, feedback: true, consequence: true } },
+    },
+  }),
+  ["scoring-scenario-v1"],
+  { tags: [TRAINING_CONTENT_TAG], revalidate: 60 },
+);
