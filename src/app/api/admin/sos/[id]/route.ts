@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { fail, limit, sameOrigin } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
+import { SOS_FEED_TAG } from "@/lib/sos-feed";
 
 export async function GET(_request: NextRequest, context: { params: Promise<{ id: string }> }) {
   if (!(await adminSession())) return fail("Không có quyền", 401);
@@ -28,6 +30,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     db.sosMessage.create({ data: { chatId: id, sender: "ADMIN", body: parsed.data.body } }),
     db.sosChat.update({ where: { id }, data: { updatedAt: new Date() } }),
   ]);
+  revalidateTag(SOS_FEED_TAG);
   return NextResponse.json({ ok: true });
 }
 
@@ -42,5 +45,6 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
     return result;
   });
   if (!deleted.count) return fail("Không tìm thấy cuộc trò chuyện", 404);
+  revalidateTag(SOS_FEED_TAG);
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { fail } from "@/lib/security";
 import { scenarioSchema } from "@/lib/validators";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { TRAINING_CONTENT_TAG } from "@/lib/public-training";
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const access = await guard(request, ["SUPER_ADMIN", "ADMIN"]);
   if (access.error) return access.error;
@@ -17,6 +19,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     await tx.scenario.update({ where: { id }, data: { ...questionData, title, context, platform, senderName, explanation, redFlags, lesson, options: { deleteMany: {}, create: options.map((o, i) => ({ ...o, sortOrder: i })) } } });
     await tx.auditLog.create({ data: { adminId: access.session!.user.id, action: "UPDATE", entity: "Scenario", entityId: id } });
   });
+  revalidateTag(TRAINING_CONTENT_TAG);
   return NextResponse.json({ ok: true });
 }
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -25,5 +28,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const { id } = await params;
   await db.scenario.update({ where: { id }, data: { deletedAt: new Date(), published: false } });
   await db.auditLog.create({ data: { adminId: access.session!.user.id, action: "DELETE", entity: "Scenario", entityId: id } });
+  revalidateTag(TRAINING_CONTENT_TAG);
   return NextResponse.json({ ok: true });
 }

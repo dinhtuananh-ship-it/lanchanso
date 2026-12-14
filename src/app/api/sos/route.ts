@@ -4,27 +4,28 @@ import { containsSensitive } from "@/lib/sensitive";
 import { fail, hashToken, limit, randomToken, sameOrigin } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
+import { revalidateTag } from "next/cache";
+import { getPublicSosChats, SOS_FEED_TAG } from "@/lib/sos-feed";
 
 const categories = ["Lộ mật khẩu / OTP", "Đã chuyển tiền", "Nghi thiết bị nhiễm mã độc", "Bị giả danh", "Bị đe dọa trực tuyến"];
 const schema = z.object({ category: z.string(), body: z.string().trim().min(5).max(2000) });
 
 export async function GET(request: NextRequest) {
-  const learner = await currentLearner(request);
+  const [learner, chats] = await Promise.all([currentLearner(request), getPublicSosChats()]);
   const guestToken = learner ? null : request.cookies.get("sos_guest_token")?.value;
   const guestTokenHash = guestToken ? hashToken(guestToken) : null;
-  const chats = await db.sosChat.findMany({
-    where: { isPublic: true }, orderBy: { updatedAt: "desc" }, take: 50,
-    select: { id: true, category: true, guestName: true, learnerId: true, guestTokenHash: true, createdAt: true,
-      learner: { select: { name: true } },
-      messages: { orderBy: { createdAt: "asc" }, select: { id: true, sender: true, body: true, createdAt: true } },
-    },
-  });
+  const etag = `"${createHash("sha256")
+    .update(JSON.stringify(chats.map(chat => [chat.id, chat.updatedAt, chat.messages.at(-1)?.id])))
+    .update(learner?.id ?? guestTokenHash ?? "guest")
+    .digest("hex")}"`;
+  const headers = { "Cache-Control": "private, no-store", ETag: etag };
+  if (request.headers.get("if-none-match") === etag) return new NextResponse(null, { status: 304, headers });
   return NextResponse.json(chats.map(chat => ({
     id: chat.id, category: chat.category, author: chat.guestName ?? chat.learner?.name ?? "Khách vãng lai",
     createdAt: chat.createdAt, messages: chat.messages,
     isOwn: learner ? chat.learnerId === learner.id : !!guestTokenHash && chat.guestTokenHash === guestTokenHash,
-  })), { headers: { "Cache-Control": "private, no-store" } });
+  })), { headers });
 }
 
 export async function POST(request: NextRequest) {
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest) {
     learnerId: learner?.id, isPublic: true,
     messages: { create: { sender: "GUEST", body: parsed.data.body } },
   } });
+  revalidateTag(SOS_FEED_TAG);
   const response = NextResponse.json({ id: chat.id }, { status: 201 });
   if (!learner) response.cookies.set("sos_guest_token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
   return response;

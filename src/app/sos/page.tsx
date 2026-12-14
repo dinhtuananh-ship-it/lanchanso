@@ -15,10 +15,13 @@ export default function SosPage() {
   const [error, setError] = useState("");
   const [newId, setNewId] = useState<string | null>(null);
   const feedRef = useRef<HTMLDivElement>(null);
+  const feedEtag = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const response = await fetch("/api/sos", { cache: "no-store" });
+    const response = await fetch("/api/sos", { cache: "no-store", headers: feedEtag.current ? { "If-None-Match": feedEtag.current } : {} });
+    if (response.status === 304) return;
     if (!response.ok) throw new Error("Không tải được chat cộng đồng");
+    feedEtag.current = response.headers.get("etag");
     setThreads(await response.json());
     setError("");
   }, []);
@@ -33,7 +36,7 @@ export default function SosPage() {
       finally { firstLoad = false; inFlight = false; }
     }
     void poll();
-    const timer = window.setInterval(() => void poll(), 3000);
+    const timer = window.setInterval(() => void poll(), 5000);
     document.addEventListener("visibilitychange", poll);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", poll); };
   }, [refresh]);

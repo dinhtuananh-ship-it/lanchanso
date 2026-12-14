@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { fail } from "@/lib/security";
 import { scenarioSchema } from "@/lib/validators";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { TRAINING_CONTENT_TAG } from "@/lib/public-training";
 export async function GET() {
   if (!await adminSession(["SUPER_ADMIN", "ADMIN"])) return fail("Không có quyền truy cập", 403);
   return NextResponse.json(await db.scenario.findMany({ where: { deletedAt: null }, include: { topic: { select: { title: true } }, options: { orderBy: { sortOrder: "asc" } } }, orderBy: [{ topic: { sortOrder: "asc" } }, { createdAt: "asc" }] }));
@@ -20,5 +22,6 @@ export async function POST(request: NextRequest) {
     await tx.auditLog.create({ data: { adminId: access.session!.user.id, action: "CREATE", entity: "Scenario", entityId: created.id } });
     return created;
   });
+  revalidateTag(TRAINING_CONTENT_TAG);
   return NextResponse.json(scenario, { status: 201 });
 }

@@ -4,21 +4,30 @@ import { fail } from "@/lib/security";
 import { NextResponse } from "next/server";
 export async function GET() {
   if (!await adminSession()) return fail("Không có quyền truy cập", 403);
-  const [sessions, completed, tickets, pending, answered, topics, scenarios, correct, wrong, daily, learners, activeLearners] = await Promise.all([
-    db.practiceSession.count(), db.practiceSession.count({ where: { completedAt: { not: null } } }), db.anonymousTicket.count(),
-    db.anonymousTicket.count({ where: { status: "PENDING" } }), db.anonymousTicket.count({ where: { status: "ANSWERED" } }),
+  const since = new Date(Date.now() - 30 * 86400000);
+  const [sessions, completed, ticketCounts, topics, scenarios, answerCounts, daily, learnerCounts] = await Promise.all([
+    db.practiceSession.count(), db.practiceSession.count({ where: { completedAt: { not: null } } }),
+    db.anonymousTicket.groupBy({ by: ["status"], _count: { _all: true } }),
     db.topic.count({ where: { deletedAt: null } }), db.scenario.count({ where: { deletedAt: null } }),
-    db.analyticsEvent.count({ where: { type: "ANSWER_CORRECT" } }), db.analyticsEvent.count({ where: { type: "ANSWER_WRONG" } }),
-    db.analyticsEvent.findMany({ where: { createdAt: { gte: new Date(Date.now() - 30 * 86400000) } }, select: { type: true, createdAt: true } }),
-    db.learner.count(), db.learner.count({ where: { active: true } }),
+    db.analyticsEvent.groupBy({ by: ["type"], where: { type: { in: ["ANSWER_CORRECT", "ANSWER_WRONG"] } }, _count: { _all: true } }),
+    db.$queryRaw<{ date: string; practice: number; tickets: number }[]>`
+      SELECT to_char(date_trunc('day', "createdAt"), 'YYYY-MM-DD') AS date,
+        COUNT(*) FILTER (WHERE left("type", 7) = 'ANSWER_')::int AS practice,
+        COUNT(*) FILTER (WHERE "type" = 'TICKET_CREATED')::int AS tickets
+      FROM "AnalyticsEvent"
+      WHERE "createdAt" >= ${since}
+        AND (left("type", 7) = 'ANSWER_' OR "type" = 'TICKET_CREATED')
+      GROUP BY date_trunc('day', "createdAt")
+      ORDER BY date_trunc('day', "createdAt")
+    `,
+    db.learner.groupBy({ by: ["active"], _count: { _all: true } }),
   ]);
-  const days = new Map<string, { date: string; practice: number; tickets: number }>();
-  for (const event of daily) {
-    const date = event.createdAt.toISOString().slice(0, 10);
-    const row = days.get(date) ?? { date, practice: 0, tickets: 0 };
-    if (event.type.startsWith("ANSWER_")) row.practice++;
-    if (event.type === "TICKET_CREATED") row.tickets++;
-    days.set(date, row);
-  }
-  return NextResponse.json({ sessions, completed, tickets, pending, answered, topics, scenarios, learners, activeLearners, correctRate: correct + wrong ? Math.round(correct * 100 / (correct + wrong)) : 0, daily: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)) });
+  const tickets = ticketCounts.reduce((sum, row) => sum + row._count._all, 0);
+  const pending = ticketCounts.find(row => row.status === "PENDING")?._count._all ?? 0;
+  const answered = ticketCounts.find(row => row.status === "ANSWERED")?._count._all ?? 0;
+  const correct = answerCounts.find(row => row.type === "ANSWER_CORRECT")?._count._all ?? 0;
+  const wrong = answerCounts.find(row => row.type === "ANSWER_WRONG")?._count._all ?? 0;
+  const learners = learnerCounts.reduce((sum, row) => sum + row._count._all, 0);
+  const activeLearners = learnerCounts.find(row => row.active)?._count._all ?? 0;
+  return NextResponse.json({ sessions, completed, tickets, pending, answered, topics, scenarios, learners, activeLearners, correctRate: correct + wrong ? Math.round(correct * 100 / (correct + wrong)) : 0, daily });
 }

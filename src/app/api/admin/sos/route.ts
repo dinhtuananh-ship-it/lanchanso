@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { fail, sameOrigin } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
+import { SOS_FEED_TAG } from "@/lib/sos-feed";
 
 const PAGE_SIZE = 20;
 
@@ -64,5 +66,6 @@ export async function DELETE(request: NextRequest) {
     if (result.count) await tx.auditLog.createMany({ data: chats.map(chat => ({ adminId: session.user.id, action: "DELETE", entity: "SosChat", entityId: chat.id })) });
     return result.count;
   });
+  if (deleted) revalidateTag(SOS_FEED_TAG);
   return NextResponse.json({ deleted }, { headers: { "Cache-Control": "private, no-store" } });
 }
