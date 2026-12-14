@@ -30,3 +30,17 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   ]);
   return NextResponse.json({ ok: true });
 }
+
+export async function DELETE(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  if (!sameOrigin(request)) return fail("Nguồn yêu cầu không hợp lệ", 403);
+  const session = await adminSession();
+  if (!session) return fail("Không có quyền", 401);
+  const { id } = await context.params;
+  const deleted = await db.$transaction(async tx => {
+    const result = await tx.sosChat.deleteMany({ where: { id, isPublic: true } });
+    if (result.count) await tx.auditLog.create({ data: { adminId: session.user.id, action: "DELETE", entity: "SosChat", entityId: id } });
+    return result;
+  });
+  if (!deleted.count) return fail("Không tìm thấy cuộc trò chuyện", 404);
+  return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
+}
