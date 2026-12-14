@@ -20,6 +20,8 @@ export function SosInbox() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const activeIdRef = useRef<string | null>(null);
   const deletedIds = useRef(new Set<string>());
 
@@ -34,7 +36,9 @@ export function SosInbox() {
       setPage(Math.max(1, Math.ceil(result.total / result.pageSize)));
       return;
     }
-    setItems(result.items.filter(item => !deletedIds.current.has(item.id)));
+    const visibleItems = result.items.filter(item => !deletedIds.current.has(item.id));
+    setItems(visibleItems);
+    setSelectedIds(previous => new Set([...previous].filter(id => visibleItems.some(item => item.id === id))));
     setTotal(result.total);
     setPageSize(result.pageSize);
     setLoading(false);
@@ -92,6 +96,7 @@ export function SosInbox() {
       if (!response.ok) throw new Error(data.error || "Không xóa được cuộc trò chuyện");
       deletedIds.current.add(item.id);
       setItems(previous => previous.filter(chat => chat.id !== item.id));
+      setSelectedIds(previous => { const next = new Set(previous); next.delete(item.id); return next; });
       setTotal(previous => Math.max(0, previous - 1));
       if (activeIdRef.current === item.id) {
         activeIdRef.current = null;
@@ -106,32 +111,74 @@ export function SosInbox() {
     finally { setDeletingId(null); }
   }
 
+  function toggleSelected(id: string) {
+    setSelectedIds(previous => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function removeSelected() {
+    const ids = items.filter(item => selectedIds.has(item.id)).map(item => item.id);
+    if (!ids.length) return;
+    if (!confirm(`Xóa vĩnh viễn ${ids.length} cuộc trò chuyện đã chọn cùng toàn bộ tin nhắn bên trong? Thao tác này không thể hoàn tác.`)) return;
+    setBulkDeleting(true);
+    try {
+      const response = await fetch("/api/admin/sos", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids }) });
+      const data: { deleted?: number; error?: string } = await response.json();
+      if (!response.ok) throw new Error(data.error || "Không xóa được các cuộc trò chuyện");
+      for (const id of ids) deletedIds.current.add(id);
+      setItems(previous => previous.filter(item => !selectedIds.has(item.id)));
+      setSelectedIds(new Set());
+      setTotal(previous => Math.max(0, previous - (data.deleted ?? 0)));
+      if (activeIdRef.current && ids.includes(activeIdRef.current)) {
+        activeIdRef.current = null;
+        setActiveId(null);
+        setChat(null);
+        setMessage("");
+      }
+      toast.success(`Đã xóa ${data.deleted ?? 0} cuộc trò chuyện`);
+      if (items.length === ids.length && page > 1) changePage(page - 1);
+      else await refresh();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Không xóa được các cuộc trò chuyện"); }
+    finally { setBulkDeleting(false); }
+  }
+
   function changePage(nextPage: number) {
     setItems([]);
+    setSelectedIds(new Set());
     setLoading(true);
     setError("");
     setPage(nextPage);
   }
 
   const unreadCount = items.filter(item => item.unread).length;
+  const allSelected = items.length > 0 && items.every(item => selectedIds.has(item.id));
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   return <div className="grid grid-2" style={{ alignItems: "start" }}>
     <section className="card card-pad"><h2 style={{ fontSize: 24 }}>Cuộc trò chuyện {unreadCount > 0 && <span className="pill">{unreadCount} mới</span>}</h2>
       {loading && <p className="muted" role="status">Đang tải cuộc trò chuyện...</p>}
       {error && <div className="notice bad" role="alert">{error} <button type="button" className="btn btn-outline" onClick={() => void refresh().catch(() => {})}>Thử lại</button></div>}
       {!loading && !error && items.length === 0 && <p className="muted">Chưa có tin nhắn SOS.</p>}
+      {items.length > 0 && <div className="sos-bulk-toolbar">
+        <label><input type="checkbox" checked={allSelected} disabled={bulkDeleting || deletingId !== null} onChange={() => setSelectedIds(allSelected ? new Set() : new Set(items.map(item => item.id)))} /> Chọn tất cả trang này</label>
+        <button type="button" className="btn btn-danger" disabled={selectedIds.size === 0 || bulkDeleting || deletingId !== null} onClick={() => void removeSelected()}>{bulkDeleting ? "Đang xóa..." : `Xóa đã chọn (${selectedIds.size})`}</button>
+      </div>}
       <div className="grid">{items.map(item => <div key={item.id} className="sos-inbox-row">
+        <input type="checkbox" className="sos-select-checkbox" aria-label={`Chọn cuộc trò chuyện của ${item.name}`} checked={selectedIds.has(item.id)} disabled={bulkDeleting || deletingId !== null} onChange={() => toggleSelected(item.id)} />
         <button type="button" className="sos-inbox-item" onClick={() => { activeIdRef.current = item.id; setChat(null); setMessage(""); setActiveId(item.id); open(item.id).catch(() => {}); }}>
           <strong>{item.unread && <span className="sos-unread-dot" />} {item.category}</strong>
           <span>{item.name} · {new Date(item.updatedAt).toLocaleString("vi-VN")}</span>
           <small>{item.lastMessage?.body ?? "Chưa có tin nhắn"}</small>
         </button>
-        <button type="button" className="sos-delete-button" aria-label={`Xóa cuộc trò chuyện của ${item.name}`} title="Xóa cuộc trò chuyện" disabled={deletingId !== null} onClick={() => void remove(item)}><Trash2 size={18} aria-hidden="true" /></button>
+        <button type="button" className="sos-delete-button" aria-label={`Xóa cuộc trò chuyện của ${item.name}`} title="Xóa cuộc trò chuyện" disabled={deletingId !== null || bulkDeleting} onClick={() => void remove(item)}><Trash2 size={18} aria-hidden="true" /></button>
       </div>)}</div>
       {total > pageSize && <nav className="admin-users-pagination" aria-label="Phân trang tin nhắn SOS">
-        <button type="button" className="btn btn-outline" disabled={page <= 1 || loading} onClick={() => changePage(page - 1)}>Trang trước</button>
+        <button type="button" className="btn btn-outline" disabled={page <= 1 || loading || bulkDeleting} onClick={() => changePage(page - 1)}>Trang trước</button>
         <span>Trang {page}/{totalPages} · {total} cuộc trò chuyện</span>
-        <button type="button" className="btn btn-outline" disabled={page >= totalPages || loading} onClick={() => changePage(page + 1)}>Trang sau</button>
+        <button type="button" className="btn btn-outline" disabled={page >= totalPages || loading || bulkDeleting} onClick={() => changePage(page + 1)}>Trang sau</button>
       </nav>}
     </section>
     <section className="card card-pad"><h2 style={{ fontSize: 24 }}>Trả lời theo câu hỏi</h2>

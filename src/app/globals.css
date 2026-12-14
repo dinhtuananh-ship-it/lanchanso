@@ -178,6 +178,10 @@ textarea.input { min-height:130px; resize:vertical; }
 .sos-inbox-item { width:100%; text-align:left; display:grid; gap:5px; padding:13px; border:1px solid #cbd5e1; border-radius:12px; background:white; color:#0f172a; }
 .sos-inbox-item:hover { border-color:#2563eb; background:#eff6ff; }
 .sos-inbox-row { display:flex; align-items:stretch; gap:8px; min-width:0; }
+.sos-bulk-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:14px 0; }
+.sos-bulk-toolbar label { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; cursor:pointer; }
+.sos-bulk-toolbar input,.sos-select-checkbox { width:18px; height:18px; flex:0 0 18px; accent-color:#2563eb; cursor:pointer; }
+.sos-select-checkbox { align-self:center; }
 .sos-inbox-row .sos-inbox-item { flex:1; min-width:0; }
 .sos-inbox-item small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .sos-delete-button { flex:0 0 42px; display:grid; place-items:center; border:1px solid #fecaca; border-radius:12px; background:#fff; color:#b91c1c; cursor:pointer; }
