@@ -13,3 +13,16 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   await db.auditLog.create({ data: { adminId: access.session!.user.id, action: parsed.data.active ? "UNBLOCK_LEARNER" : "BLOCK_LEARNER", entity: "Learner", entityId: id } });
   return NextResponse.json(user);
 }
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const access = await guard(request, ["SUPER_ADMIN", "ADMIN"]);
+  if (access.error) return access.error;
+  const { id } = await params;
+  const deleted = await db.$transaction(async (tx) => {
+    const result = await tx.learner.deleteMany({ where: { id, active: false } });
+    if (result.count) await tx.auditLog.create({ data: { adminId: access.session!.user.id, action: "DELETE_LEARNER", entity: "Learner", entityId: id } });
+    return result;
+  });
+  if (!deleted.count) return fail("Chỉ có thể xóa tài khoản đã khóa hoặc tài khoản không còn tồn tại.", 409);
+  return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
+}

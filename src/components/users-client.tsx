@@ -82,6 +82,29 @@ export function UsersClient() {
     }
   }
 
+  async function remove(user: Learner) {
+    if (user.active) return;
+    if (!window.confirm(`Xóa vĩnh viễn tài khoản “${user.name}” (${user.email})? Lịch sử luyện tập, phiếu và chat đã gửi sẽ được giữ nhưng không còn gắn với tài khoản. Thao tác này không thể hoàn tác.`)) return;
+    setBusyId(user.id);
+    try {
+      const response = await fetch(`/api/admin/users/${user.id}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Không xóa được tài khoản.");
+      setResult((current) => current && {
+        ...current,
+        total: Math.max(0, current.total - 1),
+        items: current.items.filter((item) => item.id !== user.id),
+      });
+      toast.success("Đã xóa tài khoản");
+      if (result?.items.length === 1 && page > 1) setPage((value) => value - 1);
+      else setRetry((value) => value + 1);
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "Không xóa được tài khoản.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const totalPages = result ? Math.max(1, Math.ceil(result.total / result.pageSize)) : 1;
   return <div className="card card-pad">
     <p className="muted">Mật khẩu không hiển thị trong danh sách này. Khi khóa, người dùng bị đăng xuất và không thể luyện tập bằng phiên hiện tại.</p>
@@ -100,7 +123,9 @@ export function UsersClient() {
           <td>{user.name}</td><td>{user.email}</td><td>{new Date(user.createdAt).toLocaleDateString("vi-VN")}</td>
           <td>{user.sessions}</td><td>{user.answers}</td><td>{user.accuracy}%</td><td>{user.xp}</td>
           <td>{user.active ? "Đang hoạt động" : "Đã khóa"}</td>
-          <td><button type="button" className={`btn ${user.active ? "btn-danger" : "btn-secondary"}`} disabled={busyId === user.id} onClick={() => toggle(user)}>{busyId === user.id ? "Đang lưu..." : user.active ? "Khóa" : "Mở khóa"}</button></td>
+          <td><div className="admin-users-actions"><button type="button" className={`btn ${user.active ? "btn-danger" : "btn-secondary"}`} disabled={busyId === user.id} onClick={() => toggle(user)}>{busyId === user.id ? "Đang lưu..." : user.active ? "Khóa" : "Mở khóa"}</button>
+            {!user.active && <button type="button" className="btn btn-danger" disabled={busyId === user.id} onClick={() => remove(user)}>Xóa</button>}
+          </div></td>
         </tr>)}
       </tbody></table></div>
       <nav className="admin-users-pagination" aria-label="Phân trang người dùng">
