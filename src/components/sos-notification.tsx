@@ -11,8 +11,8 @@ export function SosNotification() {
       if (document.visibilityState !== "visible" || inFlight) return;
       inFlight = true;
       try {
-        const response = await fetch("/api/admin/sos", { cache: "no-store" });
-        if (response.ok) setUnread((await response.json() as { unread: boolean }[]).filter(item => item.unread).length);
+        const response = await fetch("/api/admin/sos?summary=1", { cache: "no-store" });
+        if (response.ok) setUnread((await response.json() as { unread: number }).unread);
       } finally { inFlight = false; }
     }
     void refresh().catch(() => {});
